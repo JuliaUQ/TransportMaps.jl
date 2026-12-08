@@ -41,7 +41,8 @@ set_theme!(transportmap_theme()) # hide
 #
 # ## Samples and transformations
 
-# We set up a simple example using the example from [Banana: Map from Density](@ref):
+# Fit a map to the target density from [Banana: Map from Density](@ref) to
+# illustrate the plotting functions.
 target = MapTargetDensity(x -> logpdf(Normal(), x[1]) + logpdf(Normal(), x[2] - x[1]^2)) #hide
 M = PolynomialMap(2, 2) #hide
 optimize!(M, target, SparseSmolyakWeights(3, M)) #hide
@@ -74,8 +75,7 @@ fig = transportplot(
 # `direction=:forward` calls `evaluate`; `:inverse` calls `inverse`.
 # For sample-fitted maps, forward evaluation maps target samples to reference space.
 #
-# The functions without `!` do not create a figure and axis, see [`sampleplot!`](@ref)
-# and [`transportplot!`](@ref)
+# Use [`sampleplot!`](@ref) and [`transportplot!`](@ref) to add a plot to an existing axis.
 #
 # ## Visualizing the mapping itself
 #
@@ -117,7 +117,7 @@ fig = transportplot(
 # maps. Contours show the fitted density; use `density=target` for a known density
 # or `density=nothing` to hide them.
 #
-# Using the map and samples from  [Banana: Map from Density](@ref):
+# Use the map and samples from [Banana: Map from Density](@ref).
 #
 # ```julia
 # fig = reference_target_plot(normal_map, normal_ref_samples;

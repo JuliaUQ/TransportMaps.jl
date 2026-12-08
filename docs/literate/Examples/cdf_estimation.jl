@@ -1,6 +1,6 @@
 # # CDF Estimation (1D)
 #
-# In this example, we show the use of transport maps to fit (inverse) CDFs [wu2025](@cite).
+# Transport maps can estimate both a CDF and its inverse, the quantile function [wu2025](@cite).
 # We fit a logistic density using uniform and standard-normal references, then
 # compare the maps and their PDF, CDF, and quantile estimates.
 
@@ -74,7 +74,8 @@ Legend(pullback_fig[2, 1], pullback_ax; orientation = :horizontal, framevisible 
 #
 # If ``G`` is the reference CDF, the exact maps are ``S(x)=G^{-1}(F(x))`` and
 # ``T(z)=F^{-1}(G(z))``. For the uniform reference, these reduce to the logistic
-# CDF and quantile. The normal-reference maps have different output/input scales.
+# CDF and quantile. With a normal reference, ``S`` outputs standard normal scores
+# and ``T`` takes those scores as inputs.
 
 #md save_docplot("logistic-maps.svg") do # hide
 mapping_fig = Figure(size = (600, 600))

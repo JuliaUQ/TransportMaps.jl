@@ -61,14 +61,17 @@ variance_diag = variance_diagnostic(M, target, samples_z)
 ```
 
 `TransportMapDistribution` handles the map's fitting direction and reference
-distribution automatically. Distribution methods use samples in columns;
-map-level batch operations such as `evaluate` use rows. For details, see
+distribution automatically. Distribution methods use one sample per column.
+Map-level batch operations such as `evaluate` use one sample per row. See
 [Transport maps as distributions](https://juliauq.github.io/TransportMaps.jl/dev/api/distributions.html).
 
 ### Visualization
 
-When using a  [Makie](https://docs.makie.org/stable/) package such as [CairoMakie](https://docs.makie.org/dev/explanations/backends/cairomakie), the [TransportMapsMakieExt](./ext/TransportMapsMakieExt.jl) is automatically loaded.
-Pre-defined plotting functions are available to visualize the results:
+Load a [Makie](https://docs.makie.org/stable/) backend such as
+[CairoMakie](https://docs.makie.org/dev/explanations/backends/cairomakie) to enable
+the [TransportMaps plotting extension](./ext/TransportMapsMakieExt.jl).
+`reference_target_plot` shows the reference samples alongside their images
+under the fitted map.
 
 ```julia
 using CairoMakie

@@ -77,7 +77,6 @@ using Pkg
 Pkg.add("TransportMaps")
 ```
 
-Read the [Introduction](Manuals/introduction.md) for the mathematical background.
 Follow the [Getting Started guide](@ref "Getting Started with TransportMaps.jl") for a complete walkthrough,
 or explore [CDF estimation](Examples/cdf_estimation.md) and
 [Bayesian inference with BOD data](Examples/bod_bayesianinference.md).
@@ -105,9 +104,8 @@ including automatic differentiation through `DifferentiationInterface.jl` and mu
 distribution. Use the same interface whether the map was fitted from a density or
 from samples, including compositions with linear or Laplace maps.
 The distribution represents the fitted approximation to the target.
-The [getting-started guide](Manuals/getting_started.md) demonstrates fitting and
-using a distribution; the [distribution API](api/distributions.md) documents
-sampling, density evaluation, support checks, moments, and entropy.
+The [distribution API](api/distributions.md) covers sampling, density evaluation,
+support checks, moments, and entropy.
 
 ## Related implementations
 

@@ -21,15 +21,14 @@
 
 # ## Standard Normal Reference
 
-# Often, a standard normal reference with the probability density function
+# A standard normal reference has density
 
 # ```math
 # \phi(z) = \frac{1}{\sqrt{2 \pi}} \exp\left(-\frac{z^2}{2}\right)
 # ```
 
-# is chosen when the reference measure should have an infinite support.
-# In this case, a  probabilistic Hermite polynomial basis is a natural choice since they are
-# orthogonal with respect to this density and satisfy the three-term recurrence
+# and support on the entire real line. The probabilists' Hermite polynomials
+# are orthogonal with respect to this density and satisfy the three-term recurrence
 
 # ```math
 # \operatorname{He}_{n+1}(z)=z \operatorname{He}_n(z)-n \operatorname{He}_{n-1}(z),

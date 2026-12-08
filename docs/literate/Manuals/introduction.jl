@@ -2,9 +2,8 @@
 #
 # Transport maps describe a complicated probability distribution as a deterministic
 # transformation of a simpler one. This provides a common framework for sampling,
-# density estimation, and Bayesian inference [marzouk2016](@cite). This introduction
-# adapts that framework to the notation and workflows used in TransportMaps.jl;
-# [ramgraber2025](@cite) provides a more extensive tutorial.
+# density estimation, and Bayesian inference [marzouk2016](@cite). For a more
+# extensive tutorial, see [ramgraber2025](@cite).
 #
 # ## Reference and target distributions
 #
@@ -218,6 +217,6 @@
 # The package stores the fitted direction: for a sample-fitted map,
 # `evaluate(M, target_samples)` maps to the reference and
 # `inverse(M, reference_samples)` generates approximate target samples.
-# `pullback(M, x)` evaluates the model density above. See
-# [Banana: Map from Samples](../Examples/banana_mapfromsamples.md), including optional
-# linear standardization with `LinearMap` and `ComposedMap`.
+# `pullback(M, x)` evaluates the model density above.
+# [Banana: Map from Samples](../Examples/banana_mapfromsamples.md) shows how to
+# fit the map and include linear standardization with `LinearMap` and `ComposedMap`.
