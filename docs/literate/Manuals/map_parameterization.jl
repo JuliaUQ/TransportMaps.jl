@@ -1,8 +1,8 @@
 # # Choosing a Map Parameterization
 #
-# A crucial aspect of constructing transport maps is the choice of map parameterization.
-# In addition to the choice of the univariate basis functions, the construction of the multi-index set that defines the
-# multi-dimensional polynomial expansion for each component can significantly influence the performance of the map.
+# The univariate basis determines the functions available to the map. A
+# multi-index set determines which products of those functions appear in
+# each component's expansion.
 
 using TransportMaps, CairoMakie, LaTeXStrings, Distributions # hide
 set_theme!(transportmap_theme()) # hide
@@ -116,21 +116,19 @@ Legend(fig[4, 1], positive_ax; nbanks = 2, framevisible = false, tellwidth = fal
 
 # ## Polynomial Expansion and Map Structure
 #
-# Further, $f$ is a multivariate polynomial function parameterized by coefficients $\boldsymbol{a}$.
-# The polynomial function $f$ can be expressed as a linear combination of multivariate basis functions:
+# Expand $f$ in multivariate basis functions with coefficients $\boldsymbol{a}$.
 # ```math
 # f(z_1, z_2,\dots,z_k; \boldsymbol{a}) = \sum_{\alpha \in \mathcal{A}_k} a_{\alpha} \Psi_{\alpha}(z_1, z_2,\dots,z_k)
 # ```
 # Here, $\Psi_{\alpha}(z_1, z_2,\dots,z_k) = \prod_{i=1}^{k} \psi_{\alpha_i}(z_i)$ are multivariate basis functions constructed from univariate basis functions $\psi_{\alpha_i}(z_i)$,
 # and $\mathcal{A}_k$ is the multi-index set that determines which polynomial terms are included in the expansion.
 
-# By selecting an appropriate multi-index set $\mathcal{A}_k$, the structure of the map itself can be tailored to the problem at hand.
-# This includes the ability to create sparse maps, which can be particularly beneficial in high-dimensional settings
-# or when the underlying relationships are known to be simpler.
-# This feature is similar to the concept of sparse polynomial chaos expansions (PCE) used in (forward) uncertainty propagation [luthen2021](@cite).
+# Choose a sparse multi-index set $\mathcal{A}_k$ when a small number of terms
+# can capture the dependencies. The same idea is used in sparse polynomial
+# chaos expansions for uncertainty propagation [luthen2021](@cite).
 #
-# In `TransportMaps.jl`, three types of map structures outlined in [marzouk2016](@cite) are implemented.
-# Further, we implement a hyperbolic truncation using the $q$-pseudo-norm introduced in sparse PCE [blatman2011](@cite).
+# TransportMaps.jl implements three map structures from [marzouk2016](@cite)
+# and hyperbolic truncation based on the $q$-quasi-norm from [blatman2011](@cite).
 #
 # - **Total Order Map**: Includes all terms up to a specified total degree $p$ for $d$ dimensions. In order to maintain the triangular structure,
 #   the $k$-th component of the map only depends on the first $k$ variables. Thus, the multivariate basis for the $k$-th component
@@ -160,14 +158,10 @@ Legend(fig[4, 1], positive_ax; nbanks = 2, framevisible = false, tellwidth = fal
 # keeps low‑dimensional high‑degree (univariate) terms, producing a sparser interaction
 # structure [blatman2011](@cite).
 #
-# For an better overview, the multi-index sets for each map type will be visualized later.
-
 # ## Constructing Maps with Different Parameterizations
 
-# We will now demonstrate how to construct and compare the three types of map parameterizations using `TransportMaps.jl`.
-
-# Then we define the three types of (sparse) maps. We consider a two-dimensional map with polynomial degree $p=3$,
-# softplus as the rectifier function, and Hermite polynomials as the univariate basis functions.
+# Construct two-dimensional maps with degree $p=3$, a softplus rectifier, and
+# a Hermite basis. The constructors differ in which polynomial terms they include.
 
 # ### Total Order Map
 M_to = PolynomialMap(2, 3, Normal(), Softplus(), HermiteBasis())
@@ -194,17 +188,14 @@ M_q = HyperbolicMap(2, 3, 0.7, Normal(), Softplus(), HermiteBasis())
 
 # ### Visualizing Multi-Index Sets
 #
-# The multi-index set determines the terms included in the polynomial expansion. We extract the
-# multi-index sets of the second component of each map for visualization:
-
-# Extract the multi-index sets of the second component of each map for visualization:
+# Extract the indices for the second component of the total-order, no-mixed-terms,
+# and diagonal maps.
 ind_to = getmultiindexsets(M_to.components[2])
 ind_nm = getmultiindexsets(M_nm.components[2])
 ind_d = getmultiindexsets(M_d.components[2])
 #md nothing #hide
 
-# Finally, we plot the multi-index sets for each map type. This allows us to reproduce the
-# comparison of multi-index sets as shown in Figure 1 in [marzouk2016](@cite):
+# The plot compares the three sets as in Figure 1 of [marzouk2016](@cite).
 #md save_docplot("multi_indices.svg") do # hide
 fig = Figure(size = (600, 600)) # hide
 ax = Axis( # hide
@@ -221,7 +212,8 @@ axislegend(ax; position = :rt) # hide
 
 # ### Visualize the Hyperbolic truncation
 
-# To show the effects of the truncation by ``q``-norm [blatman2011](@cite), we visualize the multi-index sets for a hyperbolic truncation with ``k=2`` dimensions, degree ``p=5`` and different ``q``.
+# The animation shows how varying ``q`` changes the multi-index set in two
+# dimensions with a fixed degree limit of ``p=5`` [blatman2011](@cite).
 # ![q-norm Animation](../assets/qnorm_animation.png)
 
 # ## Example: Comparing Map Parameterizations

@@ -64,8 +64,8 @@ target_samples = rand(fitted, 1_000)
 #     Distributions.jl uses samples in columns. Map-level batch operations such as
 #     `evaluate` and the map plotting functions use samples in rows.
 #
-# In the figure above, the circular reference cloud becomes a tilted target cloud;
-# the contours show the known Gaussian target density.
+# In the figure above, the fitted map stretches and tilts the reference cloud.
+# The contours show the Gaussian target density.
 
 # ## 4. Check the Result
 #
@@ -92,9 +92,8 @@ cov(fitted)
 reference_samples = randn(1_000, 2)
 variance_diagnostic(M, target, reference_samples)
 
-# A value close to zero indicates little variation in the log-density mismatch at
-# the sampled points. For this simple target, it should be small. This is a useful
-# diagnostic, rather than a guarantee of accuracy over the entire domain.
+# For this target, expect a value close to zero. This means the log-density
+# ratio varies little across the sampled reference points.
 
 # ## Plot Your Map
 #

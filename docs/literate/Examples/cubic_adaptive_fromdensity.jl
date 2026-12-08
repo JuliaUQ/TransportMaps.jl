@@ -8,8 +8,8 @@
 
 # Here ``\phi`` is the standard-normal density.
 #
-# This density is similar to the banana density, however, it has a cubic instead of a
-# quadratic term in the second term of the product.
+# The center of the conditional density of ``x_2`` follows the cubic curve
+# ``x_1^3``.
 
 # ## Key Differences from Sample-Based ATM
 # Unlike the sample-based adaptive transport map approach (see [Banana: Adaptive Map from Samples](@ref)),
@@ -25,9 +25,7 @@
 # - **No cross-validation**: The density-based approach uses a simple train-validation split rather than k-fold
 #   cross-validation, making it more computationally efficient.
 
-# More information is found in the manual page [Adaptive Transport Maps](@ref).
-
-# We start with loading the necessary packages:
+# See [Adaptive Transport Maps](@ref) for details.
 
 using TransportMaps
 using Distributions
@@ -56,8 +54,9 @@ target = MapTargetDensity(logtarget)
 quadrature = SparseSmolyakWeights(3, 2)
 
 # ## Adaptive Map Construction
-# We construct the adaptive transport map with a global budget of 10 terms (including the initial constant terms).
-# The algorithm will iteratively add terms to the components that maximize the reduction in KL divergence.
+# Fit the adaptive map with a budget of 10 terms, including the initial
+# constant terms. At each step, the algorithm adds the candidate term with
+# the largest absolute gradient of the training objective.
 #
 # For model selection, we provide validation quadrature points using Latin hypercube sampling.
 # The algorithm returns the map with the best validation KL divergence.
@@ -106,12 +105,12 @@ linkxaxes!(objective_ax, gradient_ax)
 # - The gradient magnitudes decrease over iterations, showing diminishing returns from adding new terms
 # - The algorithm automatically selects the model with the best validation performance. Here, it is the map fitted at iteration 7.
 
-# Generate samples and compare response
+# Generate samples from the fitted map.
 samples_z = randn(2000, 2)
 mapped_samples = evaluate(T, samples_z)
 #md nothing #hide
 
-# We compare the computed map with the target pdf
+# Compare the generated samples with contours of the target density.
 x1 = -2:0.01:2
 x2 = -2:0.01:2
 
@@ -128,9 +127,7 @@ contour!(density_ax, x1, x2, pdf_val; colormap = :viridis)
 # ![Cubic density: TM samples and density contour](cubic-density.svg)
 
 # ## Selected Multi-Index Sets
-# We can visualize which polynomial terms were selected for each map component.
-# The adaptive algorithm automatically determines the sparsity pattern based on the
-# gradient information, potentially discovering non-trivial interaction structures.
+# Plot the selected polynomial terms for each map component.
 
 #md save_docplot("cubic-density-terms.svg") do # hide
 terms_fig = Figure(size = (600, 600))
@@ -149,7 +146,6 @@ end
 #md end # hide
 # ![Cubic density: Terms in the multi-index sets of the two map components](cubic-density-terms.svg)
 
-# The selected terms reveal the structure the algorithm discovered:
-# - Component 1 only contains univariate terms due to the triangular structure, i.e., $T^1(z_1)$
-# - Component 2 also only contains terms with no-mixed multivariate polynomials. This means, $T^2$ does depend on both $z_1$ and $z_2$, but there are no non-linear interaction terms.
-# - The adaptive approach avoids unnecessary terms, resulting in a sparse representation. This is shown by the final form which contains 7 terms instead of the maximum possible 10 terms.
+# The first component depends only on $z_1$ by construction. The second component
+# uses separate polynomial terms in $z_1$ and $z_2$. The selected map uses seven
+# of the ten available terms.

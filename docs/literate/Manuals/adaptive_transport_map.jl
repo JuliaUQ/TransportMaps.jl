@@ -50,13 +50,13 @@
 #
 # 4. Updates the multi-index set: $\mathcal{A}_{t+1} = \mathcal{A}_t \cup \{\alpha^+\}$ and optimizes all coefficients.
 
-# This greedy selection strategy ensures that at each iteration, the term most likely to improve
-# the objective function is added, leading to sparse and efficient representations.
+# The gradient ranks candidate terms by the local sensitivity of the objective
+# to each new coefficient. The algorithm adds one term at a time.
 
 # ### Cross-Validation for Model Selection
 #
-# A critical question when using adaptive transport maps is: how many terms should be included?
-# Including too few terms may result in underfitting, while including too many can lead to overfitting.
+# The number of terms determines the complexity of the map. Too few terms can
+# miss structure in the data, while too many can overfit the training samples.
 #
 # To address this, the ATM implementation supports **k-fold cross-validation**. The algorithm:
 # 1. Splits the data into $k$ folds
@@ -98,7 +98,7 @@
 # - `selected_folds`: Which fold had the best performance for each component
 
 # !!! example "Example from Samples"
-#     The usage is demonstrated in the example [Banana: Adaptive Map from Samples](@ref).
+#     See [Banana: Adaptive Map from Samples](@ref) for a worked example.
 
 # ### Adaptive Maps from Density
 #
@@ -128,7 +128,7 @@
 # - `gradients`: Gradient metrics for all candidates at each iteration
 
 # !!! example "Example from Density"
-#     The usage is demonstrated in the example [Cubic: Adaptive Map from Density](@ref).
+#     See [Cubic: Adaptive Map from Density](@ref) for a worked example.
 
 # ## References
 #

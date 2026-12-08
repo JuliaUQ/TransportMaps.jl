@@ -2,12 +2,8 @@
 
 #==
 
-This example demonstrates the convenience constructors of [`TransportMapDistribution`](@ref),
-which allow you to build and fit a distribution in a single step without manually
-managing intermediate map objects.
-
-We compare two approaches: fitting from sample data and fitting from a target density
-function, both using the "banana" distribution from earlier examples.
+Use [`TransportMapDistribution`](@ref) to construct and fit a distribution in
+one call. Here we fit the same target from samples and from its log-density.
 
 ==#
 
@@ -21,7 +17,7 @@ set_theme!(transportmap_theme()) # hide
 
 # ## Sample generation
 #
-# The target distribution is the banana-shaped density:
+# The target is a cubic variant of the banana distribution.
 #
 # ```math
 # \pi(x_1, x_2) = \phi(x_1)\,\phi(x_2 - x_1^3),
@@ -46,12 +42,8 @@ target_samples = generate_banana_samples(1_000)
 
 #==
 
-The convenience constructor automatically:
-1. Optionally applies a linear transformation to standardize the data
-2. Creates and fits a polynomial transport map
-3. Wraps the result in a distribution object
-
-All in a single call:
+Set `use_linear_map = true` to standardize the samples before fitting. The
+constructor fits the polynomial map and returns it as a distribution.
 
 ==#
 

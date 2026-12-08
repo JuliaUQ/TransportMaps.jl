@@ -1,18 +1,9 @@
 # # Banana: Map from Density
 #==
 
-This example demonstrates how to use TransportMaps.jl to approximate
-a "banana" distribution using polynomial transport maps.
-
-The banana distribution is a common test case in transport map literature [marzouk2016](@cite),
-defined as a standard normal in the first dimension and a normal distribution
-centered at $x_1^2$ in the second dimension. This example showcases the effectiveness
-of triangular transport maps for capturing nonlinear dependencies [baptista2023](@cite).
-
-We will construct the transport map for two different reference distributions and
-associated bases:
-- standard normal reference ``\rho \sim \mathcal{N}(0, 1)``
-- uniform reference ``\rho \sim \mathcal{U}(0, 1)``
+Fit polynomial transport maps to the same banana density using standard normal
+and uniform references. The example compares the resulting samples and explains
+why the uniform reference uses a higher-degree map.
 ==#
 
 using TransportMaps
@@ -57,10 +48,9 @@ normal_result = optimize!(normal_map, target, normal_quadrature)
 println(normal_result)
 
 #==
-Next, we generate new samples in the reference density to assess the accuracy of the
-fitted map. For this, we evaluate the [`variance_diagnostic`](@ref), defined as half
-the variance of the log-ratio between the target density represented in reference
-coordinates and the reference density:
+Draw fresh samples from the reference distribution to evaluate the
+[`variance_diagnostic`](@ref). It measures half the variance of the log-density
+ratio after expressing the target density in reference coordinates.
 
 ```math
 \mathcal{D}_{\mathrm{var}}(M)
@@ -72,8 +62,6 @@ coordinates and the reference density:
 \right].
 ```
 
-And we compare this with the KL-divergence from the optimization.
-
 ==#
 
 normal_ref_samples = randn(2000, 2)
@@ -84,10 +72,10 @@ println("Normal-reference variance diag: ", var_diag)
 
 # ## Uniform reference
 #
-# A uniform reference requires a (shifted) Legendre basis and associated quadrature
-# on the domain ``[0, 1]^d`` (see: [Basis Functions](@ref) and [Quadrature Methods](@ref)).
-# The higher polynomial degree also approximates the Gaussian quantile transformation from
-# the bounded reference domain.
+# For a uniform reference on ``[0, 1]^d``, use a shifted Legendre basis and
+# quadrature on the same domain. The higher degree helps approximate the Gaussian
+# quantile function that transforms the bounded reference.
+# See [Basis Functions](@ref) and [Quadrature Methods](@ref).
 
 uniform_distribution = Uniform(0, 1)
 uniform_map = PolynomialMap(
@@ -169,9 +157,8 @@ uniform_comparison = reference_target_plot(
 #md end # hide
 # ![Banana transport from a uniform reference](banana-density-uniform-reference.svg)
 
-# Both maps recover the curved target geometry. The standard-normal reference is
-# especially economical for this target, while the uniform-reference map shows
-# that density-based construction is not restricted to a Gaussian reference.
+# Samples from both maps follow the bend of the banana-density contours. The
+# map with a standard normal reference captures the bend with degree two.
 
 
 # ## Visualizing the map
@@ -196,7 +183,8 @@ mappingplot!(target_ax, normal_map, (grid, grid); gridlines = 9)
 # Coefficients describe the polynomial parameterization before rectification.
 # To measure their effect on the final component, we can also set each coefficient
 # to zero in turn and compute the RMS output change over the same reference samples.
-# These removal scores are sample-dependent, non-additive diagnostics, without refitting.
+# These scores describe the effect of removing one term at a time on the
+# chosen samples.
 
 #md save_docplot("banana-density-term-contributions.svg") do # hide
 term_fig = Figure(size = (600, 350))
