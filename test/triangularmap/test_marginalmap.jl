@@ -47,11 +47,11 @@
 end
 
 @testitem "MarginalMap validation and composition" begin
-    using TransportMaps, Distributions
+    using TransportMaps, Distributions, LinearAlgebra
     @test_throws ArgumentError MarginalMap(ContinuousUnivariateDistribution[])
     @test_throws MethodError MarginalMap([Bernoulli(0.5)])
     @test_throws MethodError MarginalMap([Normal(), Poisson(2)])
-    @test_throws MethodError MarginalMap([MvNormal(zeros(2), ones(2))])
+    @test_throws MethodError MarginalMap([MvNormal(zeros(2), LinearAlgebra.Diagonal(ones(2)))])
     @test_throws MethodError MarginalMap((Normal(),))
     P = MarginalMap([Uniform(-2, 4), LogNormal(0.2, 0.7)])
     for operation in (evaluate, inverse, jacobian, logabsdetjacobian, logpdf)
@@ -152,7 +152,7 @@ end
         end
     end
     @test_throws ArgumentError MarginalMap([Normal()]; reference = Bernoulli(0.5))
-    @test_throws ArgumentError MarginalMap([Normal()]; reference = MvNormal(zeros(2), ones(2)))
+    @test_throws ArgumentError MarginalMap([Normal()]; reference = MvNormal(zeros(2), LinearAlgebra.Diagonal(ones(2))))
     # Uniform-to-uniform maps preserve finite boundaries and exact affine slopes.
     P = MarginalMap([Uniform(-2, 4)]; reference = Uniform(0, 1))
     @test evaluate(P, [0.0]) == [-2.0]
