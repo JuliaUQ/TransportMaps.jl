@@ -23,7 +23,9 @@ Adaptively optimize a triangular transport map by greedily enriching the multi-i
 - `test_fraction::Float64=0.2`: Fraction of samples to use for testing (validation)
 
 Uniform references require at least two terms per component and start with a constant
-and a diagonal linear term. Each history entry records the terms used in that iteration.
+and a diagonal linear term. Each enrichment selects the candidate with the lowest training
+objective after a support-constrained trial fit. Each history entry records the terms used
+in that iteration.
 
 # Returns
 - `C::ComposedMap`: The optimized triangular transport map
@@ -155,6 +157,9 @@ function optimize_adaptive_transportmap(
         end
 
         mean_test_objectives = [Statistics.mean(history.test_objectives[t] for history in component_histories) for t in eachindex(component_histories[1].terms)]
+        if !any(isfinite, mean_test_objectives)
+            throw(ArgumentError("No candidate has a finite mean validation objective for component $k; validation samples may map outside the reference support."))
+        end
         best_iteration = argmin(mean_test_objectives)
         selected_terms[k] = size(component_histories[1].terms[best_iteration], 1)
 
@@ -258,49 +263,53 @@ function optimize_adaptive_transportmapcomponent(
         # Candidates: terms in the reduced margin of Λₜ
         Λ_rm = reduced_margin(Λ)
 
-        # store objective of all candidates and gradients
-        gradients = zeros(Float64, length(Λ_rm))
-        coeffs = getcoefficients(component)
+        candidate_scores = Vector{Float64}(undef, length(Λ_rm))
+        initial_coefficients = [getcoefficients(component); 0.0]
+        best_index = firstindex(Λ_rm)
 
-        # Loop over all candidates in the reduced margin
         for (i, α) in enumerate(Λ_rm)
             Λ_cand = copy(Λ)
             push!(Λ_cand, α)
 
-            # Update component with new multi-index set
             component_cand = PolynomialMapComponent(Λ_cand, rectifier, basis, train_samples)
-            # Copy the optimized component coefficients; set other to 0
-            setcoefficients!(component_cand, [coeffs..., 0.0]) # set coefficients for existing terms
-
-            # Precompute basis for candidate component
+            setcoefficients!(component_cand, initial_coefficients)
             train_precomp_cand = PrecomputedBasis(component_cand, train_samples)
 
-            # evaluate objective and gradient of objective function
-            gradients[i] = abs(objective_gradient!(component_cand, map_reference, train_precomp_cand)[end])
+            trial_result = nothing
+            if reference isa Uniform
+                # Conditioning terms can improve the fit by shifting the support.
+                _ensure_uniform_interior!(component_cand, reference, train_samples, train_precomp_cand)
+                trial_result = optimize!(component_cand, map_reference, train_precomp_cand, optimizer, options)
+                trial_obj = objective(component_cand, map_reference, train_precomp_cand) / size(train_samples, 1)
+                candidate_scores[i] = isfinite(trial_obj) ? train_obj - trial_obj : -Inf
+            else
+                candidate_scores[i] = abs(objective_gradient!(component_cand, map_reference, train_precomp_cand)[end])
+            end
+
+            if i == firstindex(Λ_rm) || isless(candidate_scores[best_index], candidate_scores[i])
+                best_index = i
+                component = component_cand
+                train_precomp = train_precomp_cand
+                res = trial_result
+            end
         end
 
-        # select best candidate based on maximum gradient
-        α⁺ = Λ_rm[argmax(gradients)]
+        if reference isa Uniform && candidate_scores[best_index] == -Inf
+            throw(ArgumentError("No uniform enrichment candidate has a finite training objective at term $t."))
+        end
+        α⁺ = Λ_rm[best_index]
         push!(Λ, α⁺)
+        @debug "Adding adaptive term" term = t maxterms multiindex = α⁺ score = candidate_scores[best_index]
 
-        # Update component with new multi-index set
-        @debug "Adding adaptive term" term = t maxterms multiindex = α⁺ gradient = maximum(gradients)
-        component = PolynomialMapComponent(Λ, rectifier, basis, train_samples)
-        setcoefficients!(component, [coeffs..., 0.0]) # set coefficients for existing terms
-
-        # Recompute precomputed basis with updated component
-        train_precomp = PrecomputedBasis(component, train_samples)
-        test_precomp = !isempty(test_samples) ? PrecomputedBasis(component, test_samples) : nothing
-
-        if reference isa Uniform
-            _ensure_uniform_interior!(component, reference, train_samples, train_precomp)
+        if isnothing(res)
+            res = optimize!(component, map_reference, train_precomp, optimizer, options)
         end
-        res = optimize!(component, map_reference, train_precomp, optimizer, options)
+        test_precomp = !isempty(test_samples) ? PrecomputedBasis(component, test_samples) : nothing
 
         # Compute and store iteration
         train_obj = objective(component, map_reference, train_precomp) / size(train_samples, 1)
         test_obj = !isnothing(test_precomp) ? objective(component, map_reference, test_precomp) / size(test_samples, 1) : 0.0
-        update_optimization_history!(history, Λ, train_obj, test_obj, gradients, res, t - initial_terms + 1)
+        update_optimization_history!(history, Λ, train_obj, test_obj, candidate_scores, res, t - initial_terms + 1)
     end
 
     return component, history

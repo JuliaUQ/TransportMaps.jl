@@ -941,7 +941,10 @@ end
         @test all(isfinite, rand(MersenneTwister(105), d, 3))
     end
 
-    d = TransportMapDistribution(samples, [2], true; reference = Uniform(0, 1), k_folds = 2)
+    # Keep the sample extrema in the training data for both folds.
+    cv_samples = vcat(samples, repeat(samples[[1, end], :], 5))
+    Random.seed!(105)
+    d = TransportMapDistribution(cv_samples, [2], true; reference = Uniform(0, 1), k_folds = 2)
     @test d.map.reference.densitytype == Uniform(0, 1)
     @test TransportMaps.getbasis(d.map.polynomialmap[1]) isa ShiftedLegendreBasis
     @test all(isfinite, logpdf(d, samples'))

@@ -61,6 +61,8 @@ end
     end
 
     @testset "Uniform references" begin
+        # Keep the sample extrema in the training data for every fold.
+        cv_samples = vcat(samples, repeat(samples[[1, end], :], 5))
         for (reference, basis_type) in ((Uniform(-1, 1), LegendreBasis), (Uniform(0, 1), ShiftedLegendreBasis))
             logger = Test.TestLogger()
             M, histories = Logging.with_logger(logger) do
@@ -75,8 +77,9 @@ end
             @test size.(histories[1].terms, 1) == [2, 3]
             @test all(res.method isa IPNewton for res in histories[1].optimization_results)
 
+            Random.seed!(105)
             M_cv, _, selected_terms, _ = Logging.with_logger(logger) do
-                optimize_adaptive_transportmap(samples, [3], 3, LinearMap(), reference)
+                optimize_adaptive_transportmap(cv_samples, [3], 3, LinearMap(), reference)
             end
             @test M_cv.reference.densitytype == reference
             @test selected_terms[1] == numbercoefficients(M_cv.polynomialmap[1])
@@ -90,6 +93,22 @@ end
     @test_throws AssertionError optimize_adaptive_transportmap(samples, [2], LinearMap(), Normal(), Softplus(), LegendreBasis())
     @test_throws AssertionError optimize_adaptive_transportmap(samples, [2], 3, LinearMap(), Uniform(0, 1), Softplus(), HermiteBasis())
     @test_throws ArgumentError optimize_adaptive_transportmap(samples, [2], LinearMap(), Uniform(2, 3))
+end
+
+@testitem "Uniform enrichment with dependent samples" setup = [AdaptiveTransportMapSetup] begin
+    # The conditional support has constant width and shifts with x₁.
+    conditioning = repeat(range(-0.9, 0.9; length = 7); inner = 5)
+    residual = repeat(range(-0.1, 0.1; length = 5); outer = 7)
+    samples = hcat(conditioning, 0.4 .+ 0.5 .* conditioning .+ residual)
+    reference = Uniform(-1, 1)
+
+    M, histories = optimize_adaptive_transportmap(
+        samples, [2, 3], LinearMap(), reference; test_fraction = 0.0,
+    )
+    history = histories[2]
+    @test history.terms[2][end, :] == [1, 0]
+    @test history.train_objectives[1] - history.train_objectives[2] > 1.0
+    @test all(x -> insupport(reference, x), evaluate(M, samples))
 end
 
 @testitem "Adaptive Transport Map" setup = [AdaptiveTransportMapSetup] begin

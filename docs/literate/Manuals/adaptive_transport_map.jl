@@ -96,6 +96,9 @@
 # ```
 # `optimizer` and `options` are keyword arguments. Uniform references use `IPNewton()`
 # by default and require at least two terms per component for an initial affine map.
+# Each candidate receives a support-constrained trial fit, and the algorithm keeps
+# the candidate with the lowest training objective. This lets terms that shift the
+# conditional support compete even when their objective gradient is zero.
 # Their histories begin with this two-term model, so read the number of terms from
 # `size(history.terms[iteration], 1)`. See
 # [`optimize_adaptive_transportmap`](@ref) for the full interface.
