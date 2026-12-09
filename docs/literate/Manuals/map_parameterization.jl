@@ -150,7 +150,7 @@ Legend(fig[4, 1], positive_ax; nbanks = 2, framevisible = false, tellwidth = fal
 # - **Hyperbolic / q‑norm truncation**: Includes multi‑indices whose quasi‑norm
 #   is bounded by $p$. For $q \in (0,1]$ define
 # ```math
-# \mathcal{A}_k^{q}=\{\boldsymbol{\alpha}\in\mathbb{N}^d:\|\boldsymbol{\alpha}\|_q \le p\},
+# \mathcal{A}_k^{q}=\{\boldsymbol{\alpha}\in\mathbb{N}_0^d:\|\boldsymbol{\alpha}\|_q \le p,\ \alpha_i=0\text{ for }i>k\},
 # \qquad
 # \|\boldsymbol{\alpha}\|_q=\bigg(\sum_{i=1}^d \alpha_i^q\bigg)^{1/q}.
 # ```

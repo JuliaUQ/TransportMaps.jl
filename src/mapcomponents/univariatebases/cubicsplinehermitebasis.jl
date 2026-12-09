@@ -17,8 +17,10 @@ Degrees zero and one remain unweighted.
 
 # Constructors
 - `CubicSplineHermiteBasis(radius::Float64=3.0)`: Explicit constructor with `radius=3.0`
-- `CubicSplineHermiteBasis(samples::Vector{<:Real})`: Construct radius from from 1st and 99th percentile of samples.
-- `CubicSplineHermiteBasis(density::Distributions.UnivariateDistribution)`: Construct radius from 1st and 99th percentile of reference density.
+- `CubicSplineHermiteBasis(samples::Vector{<:Real})`: Set the radius to twice the
+  larger absolute value of the 1st and 99th percentiles of the samples.
+- `CubicSplineHermiteBasis(density::Distributions.UnivariateDistribution)`: Use
+  the same rule with percentiles of the reference distribution.
 """
 struct CubicSplineHermiteBasis <: AbstractHermiteBasis
     radius::Float64

@@ -15,7 +15,8 @@ quadrature knots. The `level` parameter controls accuracy.
 - `TensorProductWeights(level::Int64, dim::Int64, knots::AbstractQuadratureKnots)`
 - `TensorProductWeights(level::Int64, map::AbstractTransportMap)`
 
-See also [`GaussHermiteWeights`](@ref) and [`GaussLegendreWeights`](@ref), and [`SparseSmolyakWeights`](@ref) for spare grids.
+See also [`GaussHermiteWeights`](@ref) and [`GaussLegendreWeights`](@ref).
+For sparse grids, use [`SparseSmolyakWeights`](@ref).
 """
 struct TensorProductWeights{T <: AbstractQuadratureKnots} <: AbstractQuadratureWeights
     points::Matrix{Float64}

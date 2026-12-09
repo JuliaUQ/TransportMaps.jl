@@ -161,7 +161,7 @@ end
 #md end # hide
 # ![Iterations](iterations.svg)
 
-# The final iteration tried adding the interaction term $(1, 1)$. Plot the
+# The final iteration tried adding a sixth term. Plot the
 # training and test objectives to compare the fits before and after that step.
 #md save_docplot("objectives.svg") do # hide
 objectives_fig, objectives_ax, plt = convergenceplot(
@@ -173,5 +173,5 @@ axislegend(objectives_ax)
 #md end # hide
 # ![Objectives](objectives.svg)
 
-# The test objective rose when the interaction term was added, suggesting
+# The test objective rose when the sixth term was added, suggesting
 # overfitting. Cross-validation selected the earlier fit.

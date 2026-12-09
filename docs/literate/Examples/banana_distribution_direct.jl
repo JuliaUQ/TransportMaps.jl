@@ -49,7 +49,7 @@ constructor fits the polynomial map and returns it as a distribution.
 
 d_samples_adaptive = TransportMapDistribution(
     target_samples,
-    [10, 10],  # Maximum polynomial order per dimension
+    [10, 10],  # Term budget for each component, including its constant term
     true;      # Use adaptive term selection
     use_linear_map = true,  # Standardize data first
     k_folds = 5,  # Cross-validation folds
@@ -73,7 +73,7 @@ quadr = LatinHypercubeWeights(1000, 2)
 d_density_adaptive = TransportMapDistribution(
     logtarget,
     quadr,
-    27,   # Target number of polynomial terms
+    27,   # Total term budget, including the initial constant terms
     true  # Use adaptive term selection
 )
 
