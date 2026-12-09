@@ -1,4 +1,14 @@
-# Kullback-Leibler divergence between the polynomial map and a target density
+"""
+    kldivergence(M::PolynomialMap, target::AbstractMapDensity, quadrature; δ::Real = 1.0e-9)
+
+Estimate the KL divergence from the pushforward of the reference by `M` to
+`target`. If the target log-density is unnormalized, the result differs
+from the KL divergence by an additive constant.
+
+Pass an `AbstractQuadratureWeights` rule in reference coordinates or a
+`PrecomputedMapBasis` for the map and rule. At each reference point `z`,
+the target log-density is evaluated at `evaluate(M, z) + δ * z`.
+"""
 function kldivergence(
         M::PolynomialMap,
         target::AbstractMapDensity,
@@ -18,7 +28,13 @@ function kldivergence(
     return sum(quadrature.weights .* (log_reference .- log_π .- log_detJ))
 end
 
-# Gradient of KL divergence with respect to map coefficients
+"""
+    kldivergence_gradient(M::PolynomialMap, target::AbstractMapDensity, quadrature; δ::Real = 1.0e-9)
+
+Return the gradient of [`kldivergence`](@ref) with respect to the map coefficients,
+in the order returned by [`getcoefficients`](@ref).
+Accepts the same quadrature rule or precomputed basis as `kldivergence`.
+"""
 function kldivergence_gradient(
         M::PolynomialMap,
         target::AbstractMapDensity,

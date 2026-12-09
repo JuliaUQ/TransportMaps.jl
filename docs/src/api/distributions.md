@@ -32,10 +32,12 @@ For general usage and conventions, see the [Distributions.jl multivariate distri
 Pages = ["distributions.md"]
 ```
 
-## Types
+## Type and constructors
 
 ```@docs
 TransportMapDistribution
+TransportMapDistribution(::Matrix{Float64}, ::Union{Int, Vector{Int}}, ::Bool)
+TransportMapDistribution(::Function, ::AbstractQuadratureWeights, ::Int, ::Bool)
 ```
 
 ## Sampling

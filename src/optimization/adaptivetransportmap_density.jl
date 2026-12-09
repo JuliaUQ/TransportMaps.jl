@@ -6,18 +6,24 @@
         kwargs...
     )
 
-Adaptively optimize a triangular transport map from a target density by greedily enriching
-the multi-index set across all components simultaneously.
+Adaptively fit a triangular transport map from a target density. Each
+enrichment step considers candidate terms from all components.
 
 # Arguments
 - `target::AbstractMapDensity`: Target density to approximate
 - `quadrature::AbstractQuadratureWeights`: Quadrature points and weights for integration
-- `maxterms::Int`: Maximum total number of terms to add across all components
+- `maxterms::Int`: Maximum total number of coefficients across all components,
+  including the coefficients in `initial_map` or the default constant term in
+  each component
 
 # Keyword Arguments
-- `initial_map::Union{Nothing,PolynomialMap}=nothing`: Initial transport map structure
+- `initial_map::Union{Nothing,PolynomialMap}=nothing`: Initial transport map to
+  enrich. By default, start with one constant term per component.
 - `rectifier::AbstractRectifierFunction=Softplus()`: Rectifier function to use
 - `basis::AbstractPolynomialBasis=LinearizedHermiteBasis()`: Polynomial basis
+- `reference_density::Distributions.UnivariateDistribution=Normal()`: Reference
+  marginal for each coordinate of the default initial map. A supplied
+  `initial_map` uses its own reference.
 - `optimizer::Optim.AbstractOptimizer=LBFGS()`: Optimization algorithm
 - `options::Optim.Options=Optim.Options()`: Optimizer options
 - `λ1::Real=0`: Strength ``\\lambda_1`` of the smoothed L1 penalty
@@ -26,11 +32,15 @@ the multi-index set across all components simultaneously.
 - `δ::Real=1e-9`: Stability perturbation ``\\delta`` for mapped quadrature points during target
   density evaluation
 - `interactions_only::Bool=false`: Penalize only terms involving multiple coordinates
-- `validation::Union{AbstractQuadratureWeights,Nothing}=nothing`: Quadrature rule used for validation diagnostics
+- `validation::Union{AbstractQuadratureWeights,Nothing}=nothing`: Optional
+  quadrature rule for evaluating the KL objective used to select the returned map
 
 # Returns
-- `M::PolynomialMap`: The optimized triangular transport map (with best validation variance diagnostic)
-- `history::OptimizationHistory`: History of optimization iterations
+- `M::PolynomialMap`: The map with the lowest validation KL objective when
+  `validation` is supplied. Otherwise, select the map with the lowest training
+  objective, including any configured regularization.
+- `history::MapOptimizationResult`: Maps, objectives, candidate gradients, and
+  solver results for each iteration, starting with the fitted initial map
 """
 function optimize_adaptive_transportmap(
         target::AbstractMapDensity,

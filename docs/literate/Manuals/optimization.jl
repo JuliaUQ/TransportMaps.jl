@@ -150,11 +150,16 @@ axislegend(ax; position = :lb) # hide
 # ```
 # where $\{\boldsymbol{x}_i\}_{i=1}^M$ are samples from the target distribution, and $\rho(\cdot)$ is the density of the reference distribution.
 
-# To perform the optimization, we can use the same `optimize!` function as before, but now
-# we pass samples instead of a target density and quadrature scheme.
-# Similarly, we can specify the optimizer and options:
+# Pass a matrix with one sample per row to [`optimize!`](@ref). By default,
+# `LinearMap()` leaves the samples in their original coordinates. Pass
+# `LinearMap(samples)` to standardize them before fitting.
 #
 # ```julia
-# optimize!(M::PolynomialMap, samples::AbstractArray{<:Real};
-#   optimizer::Optim.AbstractOptimizer = LBFGS(), options::Optim.Options = Optim.Options())
+# optimize!(M::PolynomialMap, samples::AbstractMatrix{Float64}, lm::AbstractLinearMap = LinearMap())
 # ```
+#
+# The `optimizer` keyword defaults to `Optim.IPNewton()` for a uniform
+# reference, which constrains the mapped training samples to its support.
+# Other references default to `Optim.LBFGS()`. Pass `options` to configure
+# the solver. Set `test_fraction` to hold out samples for evaluation.
+# Its default of `0.0` uses all samples for training.

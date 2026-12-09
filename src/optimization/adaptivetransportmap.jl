@@ -7,11 +7,14 @@
 """
     optimize_adaptive_transportmap(samples, maxterms, lm, rectifier, basis; kwargs...)
 
-Adaptively optimize a triangular transport map by greedily enriching the multi-index set.
+Fit a triangular transport map by adding one term at a time to each component.
+The map uses the final term set for each component. The held-out samples are
+used to monitor the fit.
 
 # Arguments
 - `samples::Matrix{Float64}`: Sample data where rows are samples and columns are dimensions
-- `maxterms::Vector{Int64}`: Maximum number of terms for each component
+- `maxterms::Vector{Int64}`: Number of terms to fit in each component, including
+  the initial constant term
 - `lm::AbstractLinearMap=LinearMap(samples)`: Linear map to standardize samples
 - `rectifier::AbstractRectifierFunction=Softplus()`: Rectifier function to use
 - `basis::AbstractPolynomialBasis=LinearizedHermiteBasis()`: Polynomial basis
@@ -19,7 +22,8 @@ Adaptively optimize a triangular transport map by greedily enriching the multi-i
 # Keyword Arguments
 - `optimizer::Optim.AbstractOptimizer=LBFGS()`: Optimization algorithm
 - `options::Optim.Options=Optim.Options()`: Optimizer options
-- `test_fraction::Float64=0.0`: Fraction of samples to use for testing (validation)
+- `test_fraction::Float64=0.2`: Fraction of samples held out to compute test
+  objectives. Set to `0.0` to fit on all samples.
 
 # Returns
 - `C::ComposedMap`: The optimized triangular transport map
@@ -78,7 +82,8 @@ select the number of terms per component.
 
 # Arguments
 - `samples::Matrix{Float64}`: Sample data where rows are samples and columns are dimensions
-- `maxterms::Vector{Int64}`: Upper bound on the number of terms to consider for each component
+- `maxterms::Vector{Int64}`: Maximum number of terms to consider for each
+  component, including the initial constant term
 - `k_folds::Int`: Number of folds to use for cross-validation
 - `lm::AbstractLinearMap`: Linear map to standardize samples (default: `LinearMap(samples)`)
 - `rectifier::AbstractRectifierFunction`: Rectifier function to use (default: `Softplus()`)
@@ -92,7 +97,8 @@ select the number of terms per component.
 - `ComposedMap`: The optimized triangular transport map trained on all samples
 - `fold_histories::Vector{Vector{OptimizationHistory}}`: Optimization history for each component and fold
 - `selected_terms::Vector{Int}`: Number of terms selected for each component
-- `selected_fold::Vector{Int}`: Index of the best fold for each component
+- `selected_folds::Vector{Int}`: For each component, the fold with the lowest
+  test objective at the selected term count. Its term set is refitted on all samples.
 """
 function optimize_adaptive_transportmap(
         samples::Matrix{Float64},
@@ -182,7 +188,7 @@ Adaptively optimize a single transport map component by greedily enriching the m
 # Arguments
 - `train_samples::Matrix{Float64}`: Training sample data
 - `test_samples::Matrix{Float64}`: Test/validation sample data (can be empty)
-- `maxterms::Int`: Maximum number of terms to add
+- `maxterms::Int`: Number of terms to fit, including the initial constant term
 - `rectifier::AbstractRectifierFunction`: Rectifier function to use
 - `basis::AbstractPolynomialBasis`: Polynomial basis
 - `optimizer::Optim.AbstractOptimizer`: Optimization algorithm
