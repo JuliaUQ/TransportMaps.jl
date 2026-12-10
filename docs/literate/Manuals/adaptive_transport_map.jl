@@ -50,13 +50,13 @@
 #
 # 4. Updates the multi-index set: $\mathcal{A}_{t+1} = \mathcal{A}_t \cup \{\alpha^+\}$ and optimizes all coefficients.
 
-# This greedy selection strategy ensures that at each iteration, the term most likely to improve
-# the objective function is added, leading to sparse and efficient representations.
+# The gradient ranks candidate terms by the local sensitivity of the objective
+# to each new coefficient. The algorithm adds one term at a time.
 
 # ### Cross-Validation for Model Selection
 #
-# A critical question when using adaptive transport maps is: how many terms should be included?
-# Including too few terms may result in underfitting, while including too many can lead to overfitting.
+# The number of terms determines the complexity of the map. Too few terms can
+# miss structure in the data, while too many can overfit the training samples.
 #
 # To address this, the ATM implementation supports **k-fold cross-validation**. The algorithm:
 # 1. Splits the data into $k$ folds
@@ -73,7 +73,10 @@
 
 # ### Adaptive Maps from Samples
 #
-# When working with sample data, the simplest approach uses a fixed train-test split to monitor overfitting:
+# Use a train-test split to monitor overfitting. By default, 20% of the samples
+# are held out. Set `test_fraction = 0.0` to fit on all samples. In that case,
+# the history stores `0.0` placeholders for the test objectives.
+#
 # ```julia
 # M, histories = optimize_adaptive_transportmap(samples, maxterms; test_fraction = 0.2)
 # ```
@@ -85,8 +88,10 @@
 #     optimize_adaptive_transportmap(samples, maxterms, k_folds)
 # ```
 
-# Here `samples` has one sample per row, and `maxterms` is a vector of term limits
-# per component. The defaults use `LinearMap(samples)`, `Softplus()`, and
+# Each row of `samples` is one sample. Each entry in `maxterms` counts the
+# initial constant term for its component. The train-test fit grows each
+# component to that size. Cross-validation can select a smaller term set.
+# The defaults use `LinearMap(samples)`, `Softplus()`, and
 # `LinearizedHermiteBasis()`. Pass these as additional positional arguments to
 # customize them; `optimizer` and `options` are keyword arguments. See
 # [`optimize_adaptive_transportmap`](@ref) for the full interface.
@@ -95,40 +100,38 @@
 # - `M`: The final composed transport map trained on all data with the selected number of terms
 # - `fold_histories`: Optimization histories for each component and fold
 # - `selected_terms`: Number of terms selected for each component based on cross-validation
-# - `selected_folds`: Which fold had the best performance for each component
+# - `selected_folds`: For each component, the fold with the lowest test objective
+#   at the selected term count. Its term set is refitted on all samples.
 
 # !!! example "Example from Samples"
-#     The usage is demonstrated in the example [Banana: Adaptive Map from Samples](@ref).
+#     See [Banana: Adaptive Map from Samples](@ref) for a worked example.
 
 # ### Adaptive Maps from Density
 #
-# When the target density function is known analytically, adaptive maps can be constructed directly
-# without requiring samples. This approach uses quadrature methods for integration and adaptively
-# enriches the multi-index set across all components simultaneously:
+# Fit an adaptive map from a callable target log-density using quadrature.
+# At each step, the algorithm considers candidate terms across all components.
 # ```julia
 # M, history = optimize_adaptive_transportmap(target, quadrature, maxterms;
 #     validation = validation_quadrature)
 # ```
 
-# `target` wraps a callable log-density; `maxterms` is a single global term budget.
-# Omit `validation` when no separate rule is available. The keyword defaults are
-# `rectifier=Softplus()`, `basis=LinearizedHermiteBasis()`, and
-# `reference_density=Normal()`; `optimizer` and `options` configure the solver.
+# Wrap the log-density in `MapTargetDensity`. The term budget `maxterms` counts
+# all coefficients across the map, including those in `initial_map`. By default,
+# the initial map has one constant term per component and uses `Softplus()`,
+# `LinearizedHermiteBasis()`, and `reference_density=Normal()`.
 #
-# Key differences from the sample-based approach:
-# - Uses a single global budget of terms (`maxterms`) shared across all components
-# - Selects which component to enrich at each iteration based on gradient information
-# - Supports optional validation using a separate quadrature rule
-# - Returns the map with the best validation KL divergence (if validation is provided)
+# The algorithm selects the map with the lowest validation KL objective
+# when you pass `validation`. Otherwise it selects the map with the lowest
+# training objective, including any regularization.
 
-# The returned history contains:
+# The returned [`MapOptimizationResult`](@ref) contains:
 # - `maps`: Array of maps at each iteration
-# - `train_objectives`: Training KL divergence values
-# - `test_objectives`: Validation KL divergence values (if validation provided)
+# - `train_objectives`: Training objective at each iteration
+# - `test_objectives`: Validation KL objectives, or `NaN` placeholders without a validation rule
 # - `gradients`: Gradient metrics for all candidates at each iteration
 
 # !!! example "Example from Density"
-#     The usage is demonstrated in the example [Cubic: Adaptive Map from Density](@ref).
+#     See [Cubic: Adaptive Map from Density](@ref) for a worked example.
 
 # ## References
 #

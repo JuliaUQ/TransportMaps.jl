@@ -1,5 +1,8 @@
 # Maps
 
+In Julia, `names(TransportMaps)` lists the package's exported names. Use REPL
+help mode to look up a binding, as in `?TransportMaps.jacobian`.
+
 ## Index
 
 ```@index
@@ -23,7 +26,11 @@ MarginalMap
 Base.:∘(::AbstractTransportMap, ::AbstractTransportMap)
 evaluate
 inverse
+forwarddirection
+jacobian
+inverse_jacobian
 logabsdetjacobian
+gradient_z
 logpushforward
 logpullback
 pushforward

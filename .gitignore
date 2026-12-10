@@ -34,6 +34,7 @@ Manifest.toml
 # Documentation
 docs/node_modules
 docs/package-lock.json
+/.doc-notes.md
 
 # Performance comparison
 benchmark/

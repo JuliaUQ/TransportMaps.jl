@@ -1,7 +1,7 @@
 # # Quadrature Methods
 #
-# A crucial part of transport-map applications is selecting a suitable quadrature method.
-# Quadrature is used in map optimization, in particular when evaluating the Kullback–Leibler divergence
+# When fitting a map from a density, quadrature approximates the integral in
+# the Kullback–Leibler divergence.
 #
 # ```math
 # \mathcal{D}_{\mathrm{KL}}\left(T_{\#} \rho \| \pi\right)=\int \Big[\log \rho(\boldsymbol{z})-\log \pi(T(\boldsymbol{a}, \boldsymbol{z}))-\log |\operatorname{det} \nabla T(\boldsymbol{a}, \boldsymbol{z})| \Big] \rho(\boldsymbol{z}) \ \mathrm{d} \boldsymbol{z}
@@ -11,7 +11,8 @@
 # $\rho(\boldsymbol{z})$, $\pi(\boldsymbol{x})$ is the target density, and
 # $T(\boldsymbol{a}, \boldsymbol{z})$ is the transport map parameterized by $\boldsymbol{a}$.
 #
-# In practice we approximate the integral by a quadrature sum:
+# The term involving only the reference density is constant in the map
+# coefficients. After dropping it, approximate the remaining integral by
 # ```math
 # \sum_{i=1}^{N} w_{q,i}\Big[-\log\pi\bigl(T(\boldsymbol{a},\boldsymbol{z}_{q,i})\bigr)-\log |\det\nabla T(\boldsymbol{a},\boldsymbol{z}_{q,i}) |\Big]
 # ```
@@ -19,14 +20,13 @@
 # The quadrature points $\boldsymbol{z}_{q,i}$ and weights $w_{q,i}$ must be chosen so the
 # sum approximates expectations with respect to the reference measure $\rho(\boldsymbol{z})$.
 
-# Especially in Bayesian inference, where evaluating the target density $\pi(\boldsymbol{x})$
-# can be expensive, using efficient quadrature methods is important to reduce the number of target evaluations [grashorn2024](@cite).
+# A quadrature rule with fewer points reduces the number of target density
+# evaluations. This matters when each evaluation requires running a model,
+# as in [grashorn2024](@cite).
 
 # ## Reference Density and Quadrature Choice
 #
-# Since quadrature is performed in the reference space $\boldsymbol{Z}$, the quadrature
-# method must match said space and reference density.
-# An overview is provided in the table below.
+# Choose a quadrature rule whose points and weights match the reference distribution.
 
 # | Quadrature rule | Reference | Notes |
 # | --- | --- | --- |

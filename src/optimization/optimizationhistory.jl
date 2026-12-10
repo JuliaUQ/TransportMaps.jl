@@ -7,7 +7,8 @@ samples.
 # Fields
 - `terms::Vector{Matrix{Int64}}`: Multi-index sets at each iteration
 - `train_objectives::Vector{Float64}`: Normalized training objectives at each iteration
-- `test_objectives::Vector{Float64}`: Normalized test objectives at each iteration (empty if no test split)
+- `test_objectives::Vector{Float64}`: Normalized test objectives at each iteration.
+  When no test data is supplied, all entries are `0.0` placeholders.
 - `gradients::Vector{Vector{Float64}}`: Gradient values for candidate terms at each iteration
 """
 struct OptimizationHistory
@@ -64,7 +65,8 @@ when optimizing the map from samples.
 
 # Fields
 - `train_objectives::Vector{Float64}`: Train objective for each component
-- `test_objectives::Vector{Float64}`: Test objective for each component
+- `test_objectives::Vector{Float64}`: Test objective for each component.
+  When no test data is supplied, all entries are `0.0` placeholders.
 - `optimization_results::Vector{Optim.MultivariateOptimizationResults}`: Result from optimization with `Optim.jl`
 """
 struct OptimizationResult
@@ -112,8 +114,10 @@ density.
 
 # Fields
 - `maps::Vector{PolynomialMap}`: Maps for each iteration
-- `train_objectives::Vector{Float64}`: Train objectives for each iteration
-- `test_objectives::Vector{Float64}`: Test objectives for each iteration
+- `train_objectives::Vector{Float64}`: Training objectives at each iteration,
+  including any configured regularization
+- `test_objectives::Vector{Float64}`: Validation KL objectives at each iteration.
+  When no validation rule is supplied, all entries are `NaN` placeholders.
 - `gradients::Vector{Vector{Float64}}`: Gradients of train objectives
 - `optimization_results::Vector{Optim.MultivariateOptimizationResults}`: Results of optimization with `Optim.jl`
 

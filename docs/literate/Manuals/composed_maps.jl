@@ -1,8 +1,7 @@
 # # Composing Maps
 #
-# Composing maps allows a combination of simple transformations into a more flexible transport.
-# [`ComposedMap`](@ref) chains fixed coordinate transformations and fitted maps, providing
-# evaluation, inversion, and density calculations for the complete composition.
+# Use [`ComposedMap`](@ref) to combine fixed coordinate transformations and fitted
+# maps, then evaluate, invert, or compute densities for the full composition.
 #
 # For maps ``T_1,\ldots,T_K`` with compatible domains, define intermediate
 # coordinates ``u_0=z`` and ``u_k=T_k(u_{k-1})``. The composition is
@@ -210,7 +209,9 @@ C_with_reference = ComposedMap(
 )
 #md nothing # hide
 
-# To calculate the density or log-density of a map, create a [`TransportMapDistribution`](@ref) from the composition. Its `pdf` and `logpdf` evaluate the target-density approximation at target coordinates. The Jacobian determinant is included automatically.
+# Wrap the composition in [`TransportMapDistribution`](@ref) to evaluate the
+# fitted density in target coordinates. Its `pdf` and `logpdf` methods include
+# the Jacobian determinant of the full composition.
 #
 # When density evaluation inverts a bounded polynomial or marginal layer,
 # points outside its image have zero density, including through inverse wrappers.

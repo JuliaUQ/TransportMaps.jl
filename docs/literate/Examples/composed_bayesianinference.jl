@@ -1,8 +1,8 @@
 # # Beam: Sequential Inference with Composed Maps
 #
-# This example presents sequential Bayesian inference for load position and force on a beam
-# from repeated tip-displacement readings. A fixed prior transformation and fitted corrections
-# assimilate the measurements one at a time. See [Composing Maps](@ref)
+# Infer the position and magnitude of a load on a beam from repeated measurements
+# of its tip displacement. Start with a fixed map for the prior and fit one
+# correction per measurement. See [Composing Maps](@ref)
 # for the composition convention, map directions, and density evaluation.
 
 using TransportMaps, Distributions, Optim
@@ -36,8 +36,8 @@ I = b * h^3 / 12 # m^4
 beam_model(θ) = θ[2] * (θ[1] * L)^2 * (3 * L - θ[1] * L) / (6 * E * I)
 #md nothing # hide
 
-# For the prior distributions ``a\sim\operatorname{Beta}(10,3)`` and
-# ``F\sim\mathcal{N}(1000\,\mathrm{N},(300\,\mathrm{N})^2)`` are chosen. A fixed
+# Use the priors ``a\sim\operatorname{Beta}(10,3)`` and
+# ``F\sim\mathcal{N}(1000\,\mathrm{N},(300\,\mathrm{N})^2)``. A fixed
 # [`MarginalMap`](@ref) layer ``P`` maps the standard-normal reference
 # ``z\sim\rho=\mathcal{N}(0,I_2)`` into these physical prior coordinates.
 
@@ -57,7 +57,7 @@ logprior(θ) = logpdf(sequential_prior, θ)
 # ```
 #
 # with a noise standard deviation ``\sigma=0.01\,\mathrm{m}``.
-# Updating is performed given the data:
+# The example uses these four readings.
 
 σ = 0.01 # m
 observations = [
@@ -68,8 +68,8 @@ observations = [
 ]
 #md nothing #hide
 
-# For the updating, a **sequential** approach is used, fitting one new map after each observation.
-# At update ``k``, only ``y_k`` is new.
+# Fit one new map after each reading. At step ``k``, use the previous posterior
+# as the prior for the new observation ``y_k``.
 
 loglikelihood(θ, y) = logpdf(Normal(beam_model(θ), σ), y)
 logposterior(θ, k) = logprior(θ) +
@@ -138,8 +138,8 @@ end
 #md nothing # hide
 
 # The final transport is ``T_4=P\circ Q_1\circ\cdots\circ Q_4``. Each update
-# inherits approximation error from earlier fits; the diagnostic below checks
-# the accumulated posterior against all observations.
+# can carry forward approximation error from earlier fits. The diagnostic below
+# checks the fitted posterior against the target density given all observations.
 #
 # ### Distribution Snapshots
 #

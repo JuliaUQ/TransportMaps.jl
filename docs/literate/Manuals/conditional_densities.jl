@@ -1,13 +1,14 @@
 # # Conditional Densities
 #
-# When constructing a transport map, the triangular structure of the Knothe-Rosenblatt rearrangement provides a systematic way to factorize the joint density into a product of conditional densities:
+# The triangular structure of the Knothe–Rosenblatt rearrangement follows the
+# factorization of a joint density into successive conditional densities.
 #
 # ```math
 # \pi(\boldsymbol{x}) = \pi(x_1) \pi(x_2 | x_1) \pi(x_3 | x_1, x_2) \cdots \pi(x_k | x_1, \dots, x_{k-1}).
 # ```
 #
-# In Refs. [marzouk2016](@cite) and [ramgraber2025](@cite), the authors show that these conditional densities are obtained sequentially by
-# inverting the map components after one another.
+# To evaluate these conditional densities, invert the map one component at
+# a time [marzouk2016, ramgraber2025](@cite).
 # We use the reference-to-target map ``T`` defined in the [Introduction](introduction.md),
 # with an independent product reference ``\rho(\boldsymbol{z})=\prod_j\rho_j(z_j)``.
 #
@@ -27,9 +28,8 @@
 
 # ## Setting up a Transport Map
 #
-# For this example, we'll use the *banana* distribution as our target density,
-# also used in [Banana: Map from Density](@ref).
-# The banana distribution is defined as a:
+# Use the same banana target as in [Banana: Map from Density](@ref).
+# Its density is
 #
 # ```math
 # \pi(x_1, x_2) = \phi(x_1) \cdot \phi(x_2 - x_1^2),
@@ -48,7 +48,7 @@ logtarget(x) = logpdf(Normal(), x[1]) + logpdf(Normal(), x[2] - x[1]^2)
 target = MapTargetDensity(logtarget)
 #md nothing #hide
 
-# Define the map and quadrature; and optimize the map:
+# Choose the map and quadrature rule, then fit the map.
 M = PolynomialMap(2, 2, :normal, Softplus(), HermiteBasis())
 quadrature = GaussHermiteWeights(3, M)
 
@@ -58,8 +58,8 @@ optimize!(M, target, quadrature)
 
 # ## Conditional Density Evaluation
 #
-# Now we can compute conditional densities. For simplicity, we look at a two-dimensional example,
-# so we are interested in the conditional density $\pi(x_2 | x_1 = 0.5)$.
+# In this two-dimensional example, fix $x_1=0.5$ and evaluate the fitted
+# conditional density at several values of $x_2$.
 
 # Define the conditioning variable and the variable to evaluate the conditional density:
 x₁ = 0.5
@@ -136,8 +136,8 @@ axislegend(ax) # hide
 
 # ## Multiple Conditioning Scenarios
 #
-# Let's explore how the conditional density π(x₂ | x₁) changes as we vary x₁.
-# This shows the nonlinear structure of the banana distribution:
+# Vary $x_1$ to see how the conditional density of $x_2$ shifts along the
+# banana's quadratic curve.
 
 x₁_values = [-0.6, 0.0, 1.0, 2.0]
 

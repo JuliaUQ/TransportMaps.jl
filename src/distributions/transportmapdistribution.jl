@@ -22,11 +22,9 @@ through the transport map.
 
 - **Sampling**: Generate samples from the approximated target distribution via `rand(d)`.
 - **Density evaluation**: Compute log-density with `logpdf(d, x)` and density with `pdf(d, x)`.
-- **Moments**: Compute mean, standard deviation, covariance matrix, correlation matrix, and entropy
-  via numerical quadrature (default: level-3 sparse Smolyak), with exact computation for linear and
-  Laplace maps.
-- **Flexibility**: Standalone maps use a product standard-normal reference; composed maps can specify
-  their own reference and direction.
+- **Moments**: Compute mean, standard deviation, covariance, correlation, and entropy
+  by quadrature for polynomial and composed maps. Standalone linear and Laplace
+  maps use exact Gaussian formulas.
 
 ## Construction
 
@@ -84,14 +82,16 @@ to match the empirical distribution of the samples.
 # Arguments
 - `samples::Matrix{Float64}`: Sample data where each row is a sample and each column is a
   dimension. Shape: (n_samples, n_dimensions).
-- `order::Union{Int, Vector{Int}}`: Maximum polynomial order for each dimension. For adaptive
-  maps, provide a vector of orders (one per dimension); for fixed maps, provide a single integer.
+- `order::Union{Int, Vector{Int}}`: Total degree for a fixed-order map. With
+  `adaptive=true`, pass a term limit per component, including the initial
+  constant term. A single integer applies the same limit to every component.
 - `adaptive::Bool = true`: If `true`, use adaptive map construction with cross-validation to
   select optimal polynomial terms. If `false`, construct a fixed-order map.
 
 # Keyword Arguments
-- `reference::UnivariateDistribution = Normal()`: Reference distribution for the map. Must be
-  a continuous univariate distribution.
+- `reference::UnivariateDistribution = Normal()`: Continuous reference marginal
+  used in each coordinate for fixed-order fitting. Adaptive fitting always uses
+  standard normal marginals and warns if a different reference is supplied.
 - `rectifier::AbstractRectifierFunction = Softplus()`: Rectifier function for nonlinear components.
 - `use_linear_map::Bool = true`: If `true`, first apply a linear transformation (computed from
   sample statistics) before polynomial refinement.
@@ -102,9 +102,9 @@ to match the empirical distribution of the samples.
 ```julia
 # Fit a fixed-order map to samples
 samples = randn(1000, 2)
-tmd = TransportMapDistribution(samples, 5, false; k_folds = 5)
+tmd = TransportMapDistribution(samples, 5, false)
 
-# Fit an adaptive map with dimension-specific orders
+# Fit an adaptive map with per-component term limits
 tmd_adaptive = TransportMapDistribution(samples, [10, 10], true; use_linear_map = true)
 ```
 
@@ -137,28 +137,36 @@ function TransportMapDistribution(samples::Matrix{Float64}, order::Union{Int, Ve
 end
 
 """
-    TransportMapDistribution(target::Function, quadrature::AbstractQuadratureWeights, order::Int, adaptive::Bool = true; basis::AbstractPolynomialBasis = LinearizedHermiteBasis(), rectifier::AbstractRectifierFunction = Softplus(), validation::AbstractQuadratureWeights = quadrature)
+    TransportMapDistribution(
+        target::Function, quadrature::AbstractQuadratureWeights, order::Int, adaptive::Bool = true;
+        rectifier::AbstractRectifierFunction = Softplus(),
+        validation::AbstractQuadratureWeights = quadrature,
+        reference::UnivariateDistribution = Normal()
+    )
 
 Construct a `TransportMapDistribution` by learning a transport map from a target density function.
 
-This constructor fits a transport map to approximate a target probability density by optimizing
-the map parameters to match the target through numerical quadrature. The map is constructed
-as a `PolynomialMap` (optionally with adaptive term selection) that maps from a reference
-distribution (standard normal) to the target.
+Fits a `PolynomialMap` from the reference distribution to the target using
+numerical quadrature. Choose quadrature points and weights for the reference
+distribution used by the fit.
 
 # Arguments
-- `target::Function`: A function computing `log(π(x))` where π is the target density. Must accept
-  a vector and return a real value (the log-density).
+- `target::Function`: A function that accepts a vector and returns the
+  target log-density, which may be unnormalized.
 - `quadrature::AbstractQuadratureWeights`: Quadrature rule for numerical integration during
-  optimization (e.g., `SparseSmolyakWeights(3, 2)` for 3D with level 3).
-- `order::Int`: Maximum polynomial order for the transport map.
-- `adaptive::Bool = true`: If `true`, use adaptive map construction with cross-validation to
-  select optimal polynomial terms. If `false`, construct a fixed-order map.
+  optimization. For example, `SparseSmolyakWeights(3, 2)` uses level 3 in two dimensions.
+- `order::Int`: Total degree for a fixed-order map. With `adaptive=true`, it is
+  the total term budget across all components, including the initial constant terms.
+- `adaptive::Bool = true`: Use adaptive term selection based on the validation KL
+  objective. Set to `false` to fit a fixed-order map.
 
 # Keyword Arguments
 - `rectifier::AbstractRectifierFunction = Softplus()`: Rectifier function for nonlinear components.
 - `validation::AbstractQuadratureWeights = quadrature`: Quadrature rule for validation during
   adaptive optimization. Defaults to the same rule as `quadrature`.
+- `reference::UnivariateDistribution = Normal()`: Continuous reference marginal
+  used in each coordinate for fixed-order fitting. Adaptive fitting always uses
+  standard normal marginals and warns if a different reference is supplied.
 
 # Example
 ```julia
@@ -176,8 +184,8 @@ tmd_adaptive = TransportMapDistribution(logtarget, quadr, 27, true)
 ```
 
 # Returns
-A fitted `TransportMapDistribution` that can be used for sampling, density evaluation, and
-computing moments (mean, covariance, entropy, etc.).
+A fitted `TransportMapDistribution` that supports sampling, density evaluation,
+moments, and entropy.
 
 See also: [`TransportMapDistribution(::Matrix{Float64}, ::Union{Int, Vector{Int}}, ::Bool)`](@ref)
 """

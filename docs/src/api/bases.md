@@ -23,4 +23,5 @@ MultivariateBasis
 ```@docs
 basisfunction
 basisfunction_derivative
+multivariate_indices
 ```

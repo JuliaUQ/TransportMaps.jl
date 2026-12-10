@@ -1,7 +1,7 @@
 # # Optimization of the Map Coefficients
 #
-# A crucial step in constructing transport maps is the optimization of the map coefficients, which determine how well the map represents the target distribution.
-# This process can be approached in two distinct ways, depending on the available information about the target distribution [marzouk2016](@cite).
+# Fit the map coefficients using either a callable target log-density or
+# samples from the target distribution [marzouk2016](@cite).
 
 # ## Map-from-density
 
@@ -28,7 +28,8 @@
 
 # Map optimization uses [`Optim.jl`](https://julianlsolvers.github.io/Optim.jl/stable/),
 # which supports a range of optimizers and options, including convergence criteria and trace output.
-# Specifically, we can pass our `optimize!` function the desired `optimizer` and `options`. For a full overview of available options, see the [Optim.jl configuration documentation](https://julianlsolvers.github.io/Optim.jl/stable/user/config/).
+# Pass `optimizer` and `options` to `optimize!` to configure the solver.
+# See the [Optim.jl configuration documentation](https://julianlsolvers.github.io/Optim.jl/stable/user/config/).
 
 # To perform the optimization of the map coefficients, we call:
 # ```julia
@@ -127,11 +128,13 @@ axislegend(ax; position = :lb) # hide
 #md end # hide
 # ![Optimization Convergence](optimization-conv.svg)
 
-# It becomes clear, that LBFGS and BFGS are the most efficient optimizers in this case, while Nelder-Mead struggles to keep up.
+# In this example, LBFGS and BFGS reduce the objective more quickly per iteration
+# than Nelder–Mead.
 
 # ## Map-from-samples
 
-# Another strategy of constructing a transport map is to use samples of the target density, as seen in [Banana: Map from Samples](@ref).
+# If you have samples from the target distribution, fit a map from the target
+# to the reference. See [Banana: Map from Samples](@ref) for a worked example.
 # A log-concave reference gives a convex objective in the monotone map itself
 # [marzouk2016](@cite). The integrated rectification used here depends nonlinearly
 # on the coefficients, so this does not establish convexity of the finite-dimensional
@@ -147,11 +150,16 @@ axislegend(ax; position = :lb) # hide
 # ```
 # where $\{\boldsymbol{x}_i\}_{i=1}^M$ are samples from the target distribution, and $\rho(\cdot)$ is the density of the reference distribution.
 
-# To perform the optimization, we can use the same `optimize!` function as before, but now
-# we pass samples instead of a target density and quadrature scheme.
-# Similarly, we can specify the optimizer and options:
+# Pass a matrix with one sample per row to [`optimize!`](@ref). By default,
+# `LinearMap()` leaves the samples in their original coordinates. Pass
+# `LinearMap(samples)` to standardize them before fitting.
 #
 # ```julia
-# optimize!(M::PolynomialMap, samples::AbstractArray{<:Real};
-#   optimizer::Optim.AbstractOptimizer = LBFGS(), options::Optim.Options = Optim.Options())
+# optimize!(M::PolynomialMap, samples::AbstractMatrix{Float64}, lm::AbstractLinearMap = LinearMap())
 # ```
+#
+# The `optimizer` keyword defaults to `Optim.IPNewton()` for a uniform
+# reference, which constrains the mapped training samples to its support.
+# Other references default to `Optim.LBFGS()`. Pass `options` to configure
+# the solver. Set `test_fraction` to hold out samples for evaluation.
+# Its default of `0.0` uses all samples for training.

@@ -1,5 +1,5 @@
 <h1 align="center">
-<img src="docs/src/assets/logo.svg" alt="alt text" width="60" height="60" align="center"> TransportMaps.jl
+<img src="docs/src/assets/logo.svg" alt="TransportMaps.jl logo" width="60" height="60" align="center"> TransportMaps.jl
 </h1>
 
 <div align="center">
@@ -13,7 +13,9 @@
 
 </div>
 
-A Julia implementation of triangular transport maps for variational inference.
+TransportMaps.jl implements triangular transport maps for sampling, density
+estimation, and Bayesian inference. Maps can be fitted from a target log-density
+or from samples.
 
 ## Quick Start
 
@@ -39,9 +41,9 @@ M = PolynomialMap(2, 2, Normal(), Softplus())
 # Set up quadrature for optimization
 quadrature = GaussHermiteWeights(3, M)
 
-# Define target density (banana distribution)
-target_density(x) = logpdf(Normal(), x[1]) + logpdf(Normal(), x[2] - x[1]^2)
-target = MapTargetDensity(target_density)
+# Define the banana target log-density
+target_logdensity(x) = logpdf(Normal(), x[1]) + logpdf(Normal(), x[2] - x[1]^2)
+target = MapTargetDensity(target_logdensity)
 
 # Optimize the map coefficients
 result = optimize!(M, target, quadrature)
@@ -51,7 +53,7 @@ d = TransportMapDistribution(M)
 samples = rand(d, 1000)  # 2 × 1000: each column is one sample
 
 # Evaluate the fitted density and compute its moments
-logpdf(d, [0.0, 1.0])
+pdf(d, [0.0, 1.0])
 μ = mean(d)
 Σ = cov(d)
 
@@ -61,14 +63,17 @@ variance_diag = variance_diagnostic(M, target, samples_z)
 ```
 
 `TransportMapDistribution` handles the map's fitting direction and reference
-distribution automatically. Distribution methods use samples in columns;
-map-level batch operations such as `evaluate` use rows. For details, see
+distribution automatically. Distribution methods use one sample per column.
+Map-level batch operations such as `evaluate` use one sample per row. See
 [Transport maps as distributions](https://juliauq.github.io/TransportMaps.jl/dev/api/distributions.html).
 
 ### Visualization
 
-When using a  [Makie](https://docs.makie.org/stable/) package such as [CairoMakie](https://docs.makie.org/dev/explanations/backends/cairomakie), the [TransportMapsMakieExt](./ext/TransportMapsMakieExt.jl) is automatically loaded.
-Pre-defined plotting functions are available to visualize the results:
+Load a [Makie](https://docs.makie.org/stable/) backend such as
+[CairoMakie](https://docs.makie.org/dev/explanations/backends/cairomakie) to enable
+the [TransportMaps plotting extension](./ext/TransportMapsMakieExt.jl).
+`reference_target_plot` shows the reference samples alongside their images
+under the fitted map.
 
 ```julia
 using CairoMakie
@@ -85,15 +90,15 @@ fig = reference_target_plot(M, samples_z)
 - **Multiple rectifier functions**: Softplus, ShiftedELU, Identity
 - **Quadrature integration schemes**: Gauss-Hermite, Monte Carlo, Latin Hypercube
 - **Automatic optimization** of map coefficients via KL divergence minimization
+- **Adaptive polynomial term selection** for maps fitted from samples or a target log-density
 - **Distributions.jl interface** for sampling, density evaluation, moments, covariance, and entropy of fitted maps
 - **Multithreaded evaluation** for processing multiple points efficiently
-- **Matrix input support** for all core functions (evaluate, inverse, jacobian, etc.)
+- **Batch map evaluation and inversion** with one sample per row
 
-Please refer to the [documentation](https://juliauq.github.io/TransportMaps.jl/dev/) for more extensive examples and explanations.
+The [documentation](https://juliauq.github.io/TransportMaps.jl/dev/) includes
+worked examples, manuals on fitting and configuring maps, and the API reference.
 
-## Related Implementation
-
-Related implementations of transport maps are:
+## Related implementations
 
 - [ATM](https://github.com/baptistar/ATM): Matlab code for adaptive transport maps [1]
 - [MParT](https://github.com/MeasureTransport/MParT): C++-based library for transport maps [2]
