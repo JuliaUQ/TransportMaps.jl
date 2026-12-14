@@ -125,8 +125,8 @@
 # `target` wraps a callable log-density; `maxterms` is a single global term budget.
 # Omit `validation` when no separate rule is available. The keyword defaults are
 # `reference=Normal()`, `rectifier=Softplus()`, and `basis=_default_basis(reference)`;
-# `optimizer` and `options` configure the solver. The former `reference_density` keyword
-# is also accepted. When providing `initial_map`, its reference and basis are retained.
+# `optimizer` and `options` configure the solver.
+# When providing `initial_map`, its reference and basis are retained.
 # Quadrature points and weights must integrate against the selected reference.
 #
 # Both sample-based and density-based `TransportMapDistribution` fitting constructors
