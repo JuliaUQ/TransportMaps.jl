@@ -134,18 +134,16 @@ end
                 finite_difference_objective_hessian rtol = 5.0e-4 atol = 1.0e-6
 
             multipliers = randn(precomp.n_samples)
-            analytic_constraint_hessian = zeros(
-                precomp.n_basis, precomp.n_basis
-            )
-            TransportMaps._uniform_constraint_hessian!(
-                analytic_constraint_hessian,
+            analytic_lagrangian_hessian = copy(analytic_objective_hessian)
+            TransportMaps._add_uniform_constraint_hessian!(
+                analytic_lagrangian_hessian,
                 component,
                 precomp,
                 coefficients,
                 multipliers,
             )
             finite_difference_constraint_hessian = similar(
-                analytic_constraint_hessian
+                analytic_lagrangian_hessian
             )
             map_gradient = Vector{Float64}(undef, precomp.n_basis)
             constraint_gradient! = (gradient, c) -> begin
@@ -163,8 +161,8 @@ end
                 constraint_gradient!,
                 coefficients,
             )
-            @test analytic_constraint_hessian ≈
-                finite_difference_constraint_hessian rtol = 5.0e-4 atol = 1.0e-6
+            @test analytic_lagrangian_hessian ≈
+                finite_difference_objective_hessian + finite_difference_constraint_hessian rtol = 5.0e-4 atol = 1.0e-6
         end
     end
 

@@ -8,7 +8,9 @@ samples.
 - `terms::Vector{Matrix{Int64}}`: Multi-index sets at each iteration
 - `train_objectives::Vector{Float64}`: Normalized training objectives at each iteration
 - `test_objectives::Vector{Float64}`: Normalized test objectives at each iteration (empty if no test split)
-- `gradients::Vector{Vector{Float64}}`: Gradient values for candidate terms at each iteration
+- `gradients::Vector{Vector{Float64}}`: Candidate scores at each iteration. For uniform
+  references these are the decreases in normalized training objective after constrained trial
+  fits (`-Inf` for nonfinite trials). Other references store absolute objective gradients.
 """
 struct OptimizationHistory
     terms::Vector{Matrix{Int64}}
