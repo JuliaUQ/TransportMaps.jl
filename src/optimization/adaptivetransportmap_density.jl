@@ -17,7 +17,6 @@ the multi-index set across all components simultaneously.
 # Keyword Arguments
 - `initial_map::Union{Nothing,PolynomialMap}=nothing`: Initial transport map structure
 - `reference::Distributions.UnivariateDistribution=Normal()`: Reference distribution; defaults to the initial map's reference when supplied
-- `reference_density::Distributions.UnivariateDistribution`: Former spelling of `reference`, retained for compatibility
 - `rectifier::AbstractRectifierFunction=Softplus()`: Rectifier function to use
 - `basis::AbstractPolynomialBasis=_default_basis(reference)`: Polynomial basis; inherited from the initial map when supplied
 - `optimizer::Optim.AbstractOptimizer=LBFGS()`: Optimization algorithm
@@ -39,8 +38,7 @@ function optimize_adaptive_transportmap(
         quadrature::AbstractQuadratureWeights,
         maxterms::Int;
         initial_map::Union{Nothing, PolynomialMap} = nothing,
-        reference_density::Distributions.UnivariateDistribution = isnothing(initial_map) ? Normal() : initial_map.reference.densitytype,
-        reference::Distributions.UnivariateDistribution = reference_density,
+        reference::Distributions.UnivariateDistribution = isnothing(initial_map) ? Normal() : initial_map.reference.densitytype,
         rectifier::AbstractRectifierFunction = Softplus(),
         basis::AbstractPolynomialBasis = isnothing(initial_map) ? _default_basis(reference) : getbasis(initial_map[1]),
         optimizer::Optim.AbstractOptimizer = LBFGS(),

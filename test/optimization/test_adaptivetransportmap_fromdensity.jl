@@ -32,9 +32,9 @@ end
         @test getcoefficients(warm_start) == getcoefficients(M)
     end
 
-    quadrature = GaussHermiteWeights(5, PolynomialMap(1, 1, Normal(2, 3)))
-    M, _ = optimize_adaptive_transportmap(target, quadrature, 2; reference_density = Normal(2, 3))
-    @test M.reference.densitytype == Normal(2, 3)
+    quadrature = GaussHermiteWeights(5, 1)
+    M, _ = optimize_adaptive_transportmap(target, quadrature, 2)
+    @test M.reference.densitytype == Normal()
     @test_throws AssertionError optimize_adaptive_transportmap(
         target, quadrature, 2; reference = Normal(), basis = LegendreBasis(),
     )
