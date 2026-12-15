@@ -362,7 +362,7 @@ function _uniform_objective_hessian!(
     return hessian
 end
 
-function _uniform_constraint_hessian!(
+function _add_uniform_constraint_hessian!(
         hessian::Matrix{Float64},
         component::PolynomialMapComponent,
         precomp::PrecomputedBasis,
@@ -370,7 +370,6 @@ function _uniform_constraint_hessian!(
         multipliers::Vector{Float64},
     )
     @assert length(multipliers) == precomp.n_samples "Multiplier length must match number of samples"
-    fill!(hessian, 0.0)
     @inbounds for i in 1:precomp.n_samples
         sample_scale = multipliers[i] * precomp.quad_scales[i]
         iszero(sample_scale) && continue
@@ -439,7 +438,8 @@ function _optimize_uniform_component!(
     end
 
     constraint_hessian! = (hessian, c, multipliers) -> begin
-        _uniform_constraint_hessian!(
+        # IPNewton supplies the objective Hessian to this callback.
+        _add_uniform_constraint_hessian!(
             hessian, component, precomp, c, multipliers
         )
     end
