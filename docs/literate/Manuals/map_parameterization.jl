@@ -126,6 +126,8 @@ Legend(fig[4, 1], positive_ax; nbanks = 2, framevisible = false, tellwidth = fal
 # Choose a sparse multi-index set $\mathcal{A}_k$ when a small number of terms
 # can capture the dependencies. The same idea is used in sparse polynomial
 # chaos expansions for uncertainty propagation [luthen2021](@cite).
+# For an application of sparse polynomial transport maps to Bayesian model
+# updating, see [fritsch2026](@cite).
 #
 # TransportMaps.jl implements three map structures from [marzouk2016](@cite)
 # and hyperbolic truncation based on the $q$-quasi-norm from [blatman2011](@cite).
