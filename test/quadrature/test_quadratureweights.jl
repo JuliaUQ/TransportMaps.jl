@@ -2,6 +2,7 @@
     using TransportMaps
     using Test
     using Distributions
+    import TransportMaps.QuasiMonteCarlo as QMC
 
 end
 
@@ -145,6 +146,52 @@ end
         @test all(mcw_samp.weights .> 0)
     end
 
+    @testset "QuasiMonteCarloWeights" begin
+        sampler = QMC.SobolSample()
+        rule = QuasiMonteCarloWeights(16, 2; sampler)
+        @test rule.sampler === sampler
+        @test rule.distribution == Normal()
+        @test rule.weights == fill(1 / 16, 16)
+        @test rule.points == quantile.(Normal(), permutedims(QMC.sample(16, 2, sampler)))
+        @test occursin("SobolSample", sprint(show, rule))
+
+        is_lhs(::QuasiMonteCarloWeights) = false
+        is_lhs(::LatinHypercubeWeights) = true
+        @test !is_lhs(rule)
+        @test is_lhs(QuasiMonteCarloWeights(16, 2))
+        @test is_lhs(LatinHypercubeWeights(16, 2))
+
+        dist = Normal(2, 3)
+        map = PolynomialMap(2, 2, dist, Softplus(), HermiteBasis())
+        mapped = QuasiMonteCarloWeights(16, map; sampler)
+        @test mapped.distribution == dist
+        @test mapped.points ≈ 2 .+ 3 .* rule.points
+        @test QuasiMonteCarloWeights(16, map, sampler).points == mapped.points
+        @test QuasiMonteCarloWeights(16, 2, dist, sampler).points == mapped.points
+
+        # A vector of eight samples represents eight rows in one dimension.
+        vdc = QMC.VanDerCorputSample(base = 2)
+        one_d = QuasiMonteCarloWeights(8, 1, Uniform(); sampler = vdc)
+        @test size(one_d.points) == (8, 1)
+        @test vec(one_d.points) == vec(QMC.sample(8, 1, vdc))
+
+        # Lattice rules include the origin, which is valid on bounded supports.
+        lattice = QMC.LatticeRuleSample()
+        @test_throws "non-finite" QuasiMonteCarloWeights(16, 2; sampler = lattice)
+        bounded = QuasiMonteCarloWeights(16, 2, Uniform(); sampler = lattice)
+        @test bounded.points[1, :] == zeros(2)
+        @test_throws ArgumentError QuasiMonteCarloWeights(0, 2; sampler)
+        @test_throws ArgumentError QuasiMonteCarloWeights(16, 0; sampler)
+
+        reference = MvNormal([1.0, -2.0], [4.0 2.0; 2.0 10.0])
+        composed = ComposedMap(LinearMap(2); reference)
+        correlated = QuasiMonteCarloWeights(16, composed; sampler)
+        @test correlated.distribution == reference
+        @test correlated.points ≈ rule.points * [2 1; 0 3] .+ [1 -2]
+        @test LatinHypercubeWeights(16, composed) isa LatinHypercubeWeights
+        @test_throws DimensionMismatch QuasiMonteCarloWeights(16, 3, reference)
+    end
+
     @testset "LatinHypercubeWeights" begin
         # Test basic construction
         lhw = LatinHypercubeWeights(20, 2)
@@ -168,16 +215,6 @@ end
         @test size(lhw_4d.points, 2) == 4
         @test all(lhw_4d.weights .≈ 1 / 25)
 
-        # Test that points are distributed (Latin hypercube should give good space-filling)
-        lhw_test = LatinHypercubeWeights(100, 2)
-        points = lhw_test.points
-
-        # Basic sanity checks - points should span a reasonable range
-        @test minimum(points[:, 1]) < -1.0
-        @test maximum(points[:, 1]) > 1.0
-        @test minimum(points[:, 2]) < -1.0
-        @test maximum(points[:, 2]) > 1.0
-
         lhw_tm = LatinHypercubeWeights(30, PolynomialMap(2, 2))
         @test all(lhw_tm.weights .> 0)
         @test isa(lhw_tm.distribution, Normal)
@@ -185,6 +222,15 @@ end
         lhw_tm = LatinHypercubeWeights(30, PolynomialMap(2, 2, Uniform(), Softplus(), ShiftedLegendreBasis()))
         @test all(lhw_tm.weights .> 0)
         @test isa(lhw_tm.distribution, Uniform)
+
+        # Each coordinate must hit every equal-probability stratum exactly once.
+        for rule in (lhw_1d, lhw_4d, lhw_tm, LatinHypercubeWeights(50, 2))
+            n = size(rule.points, 1)
+            for coordinate in eachcol(rule.points)
+                strata = floor.(Int, n .* cdf.(rule.distribution, coordinate))
+                @test sort(strata) == 0:(n - 1)
+            end
+        end
     end
 
 

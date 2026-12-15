@@ -161,6 +161,10 @@ _reference_quadrature_points(map::AbstractTransportMap, points) = points
 function _reference_quadrature_points(map::ComposedMap, points)
     reference = map.reference
     reference isa Distributions.AbstractMvNormal || return points
+    return _reference_quadrature_points(reference, points)
+end
+
+function _reference_quadrature_points(reference::Distributions.AbstractMvNormal, points)
     return points * cholesky(cov(reference)).L' .+ mean(reference)'
 end
 
@@ -227,42 +231,110 @@ function montecarlo_weights(numberpoints::Int64, dimension::Int64, dist::Distrib
 end
 
 """
-    LatinHypercubeWeights
+    QuasiMonteCarloWeights(n, d, dist = Normal(); sampler = LatinHypercubeSample())
+    QuasiMonteCarloWeights(n, map; sampler = LatinHypercubeSample())
 
-Latin Hypercube sampling for quasi-Monte Carlo integration. Provides better
-space-filling properties than pure Monte Carlo. All points receive uniform
-weights ``w_i=1/n``.
+Generate `n` equally weighted points using a QuasiMonteCarlo.jl sampling algorithm.
+Each row of `points` holds one sample. The rule stores the reference in `distribution`
+and the algorithm in `sampler`. Both `n` and the dimension `d` must be positive.
 
-# Fields
-- `points::Matrix{Float64}`: Quadrature points (Latin Hypercube samples)
-- `weights::Vector{Float64}`: Quadrature weights (uniform)
-- `distribution::Distributions.UnivariateDistribution`: Reference distribution
+For a univariate reference, transform each coordinate with its quantile function.
+For a multivariate normal reference, transform independent standard normal coordinates
+using the Cholesky factor of the covariance. The map constructor uses the map's
+dimension and reference, including correlated normal references on composed maps.
 
-# Constructors
-- `LatinHypercubeWeights(n::Int64, d::Int64, dist::Distributions.UnivariateDistribution=Normal())`: Construct Latin Hypercube samples for `d` dimensions using `dist` (defaults to `Normal()`).
-- `LatinHypercubeWeights(n::Int64, map::AbstractTransportMap)`: Get number of dimensions and sample according to the map's reference density.
+A sampler that includes 0 or 1 can produce infinite quantiles for unbounded
+references. The constructor throws an `ArgumentError` for non-finite points.
+See also [`LatinHypercubeWeights`](@ref) and [`MonteCarloWeights`](@ref).
 """
-struct LatinHypercubeWeights <: AbstractQuadratureWeights
+struct QuasiMonteCarloWeights{
+        D <: Union{Distributions.UnivariateDistribution, Distributions.AbstractMvNormal},
+        S <: QuasiMonteCarlo.SamplingAlgorithm,
+    } <: AbstractQuadratureWeights
     points::Matrix{Float64}
     weights::Vector{Float64}
-    distribution::Distributions.UnivariateDistribution
+    distribution::D
+    sampler::S
 
-    function LatinHypercubeWeights(n::Int64, d::Int64, dist::Distributions.UnivariateDistribution = Normal())
-        points, weights = latinhypercube_weights(n, d, dist)
-        return new(points, weights, dist)
-    end
+    function QuasiMonteCarloWeights(
+            n::Int64, d::Int64,
+            dist::Union{Distributions.UnivariateDistribution, Distributions.AbstractMvNormal},
+            sampler::QuasiMonteCarlo.SamplingAlgorithm
+        )
+        n > 0 || throw(ArgumentError("Number of points must be positive"))
+        d > 0 || throw(ArgumentError("Dimension must be positive"))
+        if dist isa Distributions.AbstractMvNormal && length(dist) != d
+            throw(DimensionMismatch("Reference and quadrature dimensions must agree"))
+        end
 
-    function LatinHypercubeWeights(n::Int64, map::AbstractTransportMap)
-        # Generate Latin Hypercube points in the reference space
-        points, weights = latinhypercube_weights(n, numberdimensions(map), _reference_marginal(map))
-        return new(points, weights, _reference_marginal(map))
+        samples = QuasiMonteCarlo.sample(n, d, sampler)
+        # VanDerCorputSample returns a vector instead of a one-row matrix.
+        if d == 1 && samples isa AbstractVector
+            samples = reshape(samples, 1, n)
+        end
+        size(samples) == (d, n) ||
+            throw(DimensionMismatch("Expected a ($d, $n) sample matrix, got $(size(samples))"))
+
+        # QuasiMonteCarlo stores points in columns. Map evaluation expects rows.
+        marginal = dist isa Distributions.AbstractMvNormal ? Normal() : dist
+        points = quantile.(marginal, transpose(samples))
+        if dist isa Distributions.AbstractMvNormal
+            points = _reference_quadrature_points(dist, points)
+        end
+        points = convert(Matrix{Float64}, points)
+        all(isfinite, points) || throw(
+            ArgumentError(
+                "$(typeof(sampler)) produced non-finite points for $dist. Choose a sampler that avoids 0 and 1."
+            )
+        )
+        return new{typeof(dist), typeof(sampler)}(points, fill(1 / n, n), dist, sampler)
     end
 end
 
-function latinhypercube_weights(numberpoints::Int64, dimension::Int64, dist::Distributions.UnivariateDistribution)
-    points = reshape([quantile(dist, u) for u in QuasiMonteCarlo.sample(numberpoints, dimension, LatinHypercubeSample())], numberpoints, dimension)
-    weights = 1 / numberpoints * ones(numberpoints)
-    return points, weights
+function QuasiMonteCarloWeights(
+        n::Int64, d::Int64,
+        dist::Union{Distributions.UnivariateDistribution, Distributions.AbstractMvNormal} = Normal();
+        sampler::QuasiMonteCarlo.SamplingAlgorithm = LatinHypercubeSample()
+    )
+    return QuasiMonteCarloWeights(n, d, dist, sampler)
+end
+
+function QuasiMonteCarloWeights(
+        n::Int64, map::AbstractTransportMap;
+        sampler::QuasiMonteCarlo.SamplingAlgorithm = LatinHypercubeSample()
+    )
+    dist = map isa ComposedMap && map.reference isa Distributions.AbstractMvNormal ?
+        map.reference : _reference_marginal(map)
+    return QuasiMonteCarloWeights(n, numberdimensions(map), dist, sampler)
+end
+
+function QuasiMonteCarloWeights(n::Int64, map::AbstractTransportMap, sampler::QuasiMonteCarlo.SamplingAlgorithm)
+    return QuasiMonteCarloWeights(n, map; sampler)
+end
+
+"""
+    LatinHypercubeWeights(n, d, dist = Normal())
+    LatinHypercubeWeights(n, map)
+
+Alias for [`QuasiMonteCarloWeights`](@ref) with a Latin hypercube sampler.
+Each input coordinate visits each of the `n` equal-probability strata once.
+For correlated normal references, stratification applies before the correlation
+transform. Use this alias in constructors and method signatures.
+"""
+const LatinHypercubeWeights = QuasiMonteCarloWeights{D, S} where {
+    D <: Union{Distributions.UnivariateDistribution, Distributions.AbstractMvNormal},
+    S <: LatinHypercubeSample,
+}
+
+function LatinHypercubeWeights(
+        n::Int64, d::Int64,
+        dist::Union{Distributions.UnivariateDistribution, Distributions.AbstractMvNormal} = Normal()
+    )
+    return QuasiMonteCarloWeights(n, d, dist; sampler = LatinHypercubeSample())
+end
+
+function LatinHypercubeWeights(n::Int64, map::AbstractTransportMap)
+    return QuasiMonteCarloWeights(n, map; sampler = LatinHypercubeSample())
 end
 
 # Display methods for TensorProductWeights
@@ -301,20 +373,21 @@ function Base.show(io::IO, ::MIME"text/plain", w::MonteCarloWeights)
     return nothing
 end
 
-# Display methods for LatinHypercubeWeights
-function Base.show(io::IO, w::LatinHypercubeWeights)
+# Display methods for QuasiMonteCarloWeights
+function Base.show(io::IO, w::QuasiMonteCarloWeights)
     npts, dim = size(w.points)
-    print(io, "LatinHypercubeWeights($npts points, $dim dimensions, $(w.distribution))")
+    print(io, "QuasiMonteCarloWeights($npts points, $dim dimensions, $(w.distribution), $(w.sampler))")
     return nothing
 end
 
-function Base.show(io::IO, ::MIME"text/plain", w::LatinHypercubeWeights)
+function Base.show(io::IO, ::MIME"text/plain", w::QuasiMonteCarloWeights)
     npts, dim = size(w.points)
 
-    println(io, "LatinHypercubeWeights:")
+    println(io, "QuasiMonteCarloWeights:")
     println(io, "  Number of points: $npts")
     println(io, "  Dimensions: $dim")
-    print(io, "  Distribution: $(w.distribution)")
+    println(io, "  Distribution: $(w.distribution)")
+    print(io, "  Sampler: $(w.sampler)")
     return nothing
 end
 
