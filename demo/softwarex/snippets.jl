@@ -20,16 +20,22 @@ sample_result = optimize!(S, X, L)
 C = S ∘ L
 Zmapped = evaluate(C, X)
 
-diagonal = DiagonalMap(2, 3)
-no_mixed = NoMixedMap(2, 3)
-hyperbolic = HyperbolicMap(2, 3, 0.5)
-quad = LatinHypercubeWeights(50, 2)
+# Sparse and adaptive fits for Figure 3
+using QuasiMonteCarlo: LatinHypercubeSample
+total = PolynomialMap(2, 4)
+hyperbolic = HyperbolicMap(2, 4, 0.5)
+sampler = LatinHypercubeSample(Xoshiro(43))
+quad = QuasiMonteCarloWeights(50, 2; sampler)
 Tadaptive, density_history = optimize_adaptive_transportmap(target, quad, 12)
-Sadaptive, sample_histories, terms, folds = optimize_adaptive_transportmap(X, [3, 6], 5, L)
+Random.seed!(44)
+Sadaptive, sample_histories, terms, folds =
+    optimize_adaptive_transportmap(X, [3, 6], 5, L)
 
+# Density at the origin and draws from the fitted distribution
 d_density = TransportMapDistribution(T)
 d_samples = TransportMapDistribution(C)
 x = [0.0, 0.0]
 p_density = pdf(d_density, x)
 p_samples = pdf(d_samples, x)
+@info "Banana density at the origin" exact = 1 / (2π) p_density p_samples
 X_new = rand(MersenneTwister(2026), d_samples, 5)
