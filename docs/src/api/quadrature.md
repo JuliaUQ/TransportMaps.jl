@@ -21,6 +21,7 @@ GaussHermiteWeights
 GaussLegendreWeights
 SparseSmolyakWeights
 MonteCarloWeights
+QuasiMonteCarloWeights
 LatinHypercubeWeights
 ```
 

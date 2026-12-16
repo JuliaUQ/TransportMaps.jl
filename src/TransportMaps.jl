@@ -146,6 +146,7 @@ export GaussLegendreWeights
 export SparseSmolyakWeights
 export MonteCarloWeights
 export LatinHypercubeWeights
+export QuasiMonteCarloWeights
 
 export GaussHermiteKnots
 export GaussLegendreKnots

@@ -31,7 +31,8 @@
 # | Quadrature rule | Reference | Notes |
 # | --- | --- | --- |
 # | [`MonteCarloWeights`](@ref) | any (default: $\mathcal{N}(0, 1)$) | Uses random sampling from the default reference |
-# | [`LatinHypercubeWeights`](@ref) | any (default: $\mathcal{N}(0, 1)$)| Quasi-random sampling from the default reference |
+# | [`QuasiMonteCarloWeights`](@ref) | Univariate or multivariate normal | Select a sampler from [QuasiMonteCarlo.jl](https://docs.sciml.ai/QuasiMonteCarlo/stable/) |
+# | [`LatinHypercubeWeights`](@ref) | Same as quasi-Monte Carlo | Stratify each input coordinate |
 # | [`TensorProductWeights`](@ref) | any | Quadrature by full tensor-product of one-dimensional quadrature rule|
 # | [`GaussHermiteWeights`](@ref) | $\mathcal{N}(0, 1)$ | Tensor-product Gauss-Hermite quadrature |
 # | [`GaussLegendreWeights`](@ref) | $\mathcal{U}(-1, 1)$ or $\mathcal{U}(0, 1)$ | Tensor-product Gauss-Legendre quadrature|
@@ -66,11 +67,30 @@ fig, ax, plt = sampleplot( # hide
 #md end # hide
 # ![Monte Carlo samples](quadrature_mc.svg)
 
+# ### Quasi-Monte Carlo
+#
+# [`QuasiMonteCarloWeights`](@ref) gives each of the `n` points weight `1/n`.
+# Pass a sampler from [QuasiMonteCarlo.jl](https://docs.sciml.ai/QuasiMonteCarlo/stable/)
+# to select a sequence. For example, this rule uses the [Sobol' sequence](https://docs.sciml.ai/QuasiMonteCarlo/stable/samplers/#QuasiMonteCarlo.SobolSample).
+
+using QuasiMonteCarlo: SobolSample
+sobol = QuasiMonteCarloWeights(256, 2; sampler = SobolSample())
+#md save_docplot("quadrature_sobol.svg") do # hide
+fig, ax, plt = sampleplot( # hide
+    sobol.points; markersize = 6, # hide
+    figure = (; size = (500, 500)), # hide
+    axis = (; xlabel = L"z_1", ylabel = L"z_2", aspect = DataAspect()), # hide
+) # hide
+#md     fig # hide
+#md end # hide
+# ![Sobol samples](quadrature_sobol.svg)
+
 # ### Latin Hypercube Sampling
 #
-# Latin Hypercube is a stratified sampling design that improves space-filling
-# over plain Monte Carlo; weights remain uniform. It often reduces variance
-# for low to moderate dimensions.
+# [`LatinHypercubeWeights`](@ref) is the default specialization of
+# `QuasiMonteCarloWeights`. It divides each input coordinate into `n`
+# equal-probability intervals and samples each interval once. For correlated
+# normals this property holds before applying the correlation transform.
 lhs = LatinHypercubeWeights(500, 2)
 #md save_docplot("quadrature_lhs.svg") do # hide
 fig, ax, plt = sampleplot( # hide
