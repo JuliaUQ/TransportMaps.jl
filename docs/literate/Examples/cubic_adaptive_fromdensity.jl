@@ -73,11 +73,9 @@ println(hist)
 
 # ## Convergence Analysis
 
-# The optimization history allows us to analyze the convergence behavior and model selection.
-# We can plot both the training and validation KL divergence over iterations, as well as
-# the maximum gradient magnitude among all candidate terms at each iteration.
-# The gradient plot shows the maximum absolute gradient value among all candidate terms
-# at each iteration. This indicates how much improvement we expect from adding the best term.
+# The upper panel compares the training and validation KL divergences.
+# The lower panel shows the largest absolute gradient among the candidate
+# terms before each addition.
 
 #md save_docplot("cubic-density-convergence.svg") do # hide
 convergence_fig = Figure(size = (600, 650))
@@ -99,11 +97,11 @@ linkxaxes!(objective_ax, gradient_ax)
 #md end # hide
 # ![Cubic density: Convergence](cubic-density-convergence.svg)
 
-# We observe that:
-# - The training objective decreases monotonically as expected
-# - The validation objective reaches a minimum and then may increase, indicating potential overfitting
-# - The gradient magnitudes decrease over iterations, showing diminishing returns from adding new terms
-# - The algorithm automatically selects the model with the best validation performance. Here, it is the map fitted at iteration 7.
+# Both KL divergences decrease in steps. At iterations 5, 7, and 9, the
+# maximum absolute gradient is nearly zero and neither objective changes.
+# The gradient rises again at iterations 6 and 8, when both objectives improve.
+# The validation KL divergence first reaches its minimum at iteration 8 and
+# stays there at iteration 9, so the algorithm selects the fit from iteration 8.
 
 # Generate samples from the fitted map.
 samples_z = randn(2000, 2)
@@ -147,5 +145,6 @@ end
 # ![Cubic density: Terms in the multi-index sets of the two map components](cubic-density-terms.svg)
 
 # The first component depends only on $z_1$ by construction. The second component
-# uses separate polynomial terms in $z_1$ and $z_2$. The selected map uses seven
-# of the ten available terms.
+# uses separate polynomial terms in $z_1$ and $z_2$. The selected map uses nine
+# of the ten available terms. The initial fit already contains two constant
+# terms, one per component, and each subsequent iteration adds one term.

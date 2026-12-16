@@ -173,5 +173,6 @@ axislegend(objectives_ax)
 #md end # hide
 # ![Objectives](objectives.svg)
 
-# The test objective rose when the sixth term was added, suggesting
-# overfitting. Cross-validation selected the earlier fit.
+# In this fold, the test objective rose slightly at iteration 4, then dropped
+# to its minimum at iteration 5 and rose slightly again at iteration 6.
+# Across all five folds, cross-validation selected the five-term fit.
