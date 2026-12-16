@@ -283,7 +283,6 @@ pairwise_reference_fig = plotmatrix(fitted_map, validation_samples; style = :cor
 #
 # ![Training and test objectives across adaptive iterations](../Examples/objectives.svg)
 #
-# The rising test objective in the final iteration indicates overfitting.
 #
 # For an `OptimizationResult`, `objectiveplot(result)` shows objectives **per component**.
 # Plot separate adaptive component histories with `convergenceplot!` on separate axes.
