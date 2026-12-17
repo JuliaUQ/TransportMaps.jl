@@ -191,14 +191,14 @@ parameters = evaluate(physical_map, [0.0, 0.0])
 #
 # ## Direction and Density Evaluation
 #
-# `forwarddirection` specifies the endpoints of the **whole** composition:
+# [`forwarddirection`](@ref) specifies the endpoints of the **whole** composition:
 #
 # - `:reference`: target to reference; sampling uses `inverse`.
 # - `:target`: reference to target; sampling uses `evaluate`.
 #
 # Use `forwarddirection(map)` to inspect a map's direction, including fixed
 # linear maps and inverse wrappers. Note that the function reports the direction of `evaluate`.
-# `forwarddirection( InverseMap (C) )` then reports the opposite
+# `forwarddirection(InverseMap(C))` then reports the opposite
 # direction of its wrapped map.
 #
 # If the direction is omitted, directions are inferred
