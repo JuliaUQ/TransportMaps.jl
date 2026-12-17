@@ -40,3 +40,6 @@ benchmark/
 
 # Local experimental scripts and results
 /experiments/
+
+# Generates figures
+/demo/softwarex/figures
