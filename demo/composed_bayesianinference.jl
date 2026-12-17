@@ -123,14 +123,4 @@ for k in eachindex(plot_maps)
     scatter!(panels[k], stage_samples[k][:, 1], stage_samples[k][:, 2]; color = stage_colors, colormap = :viridis, markersize = 2.5, colorrange = (-2.5, 2.5))
 end
 
-validation_samples = randn(MersenneTwister(123), 2000, 2)
-posterior_diagnostics = map(eachindex(observations)) do n
-    transport = posterior_maps[n + 1]
-    parameters = evaluate(transport, validation_samples)
-    logratios = [logposterior(θ, n) for θ in eachrow(parameters)] .+
-        logabsdetjacobian(transport, validation_samples) .-
-        logpdf(sequential_reference, validation_samples)
-    var(logratios) / 2
-end
-
 # This file was generated using Literate.jl, https://github.com/fredrikekre/Literate.jl
