@@ -8,8 +8,8 @@ CurrentModule = TransportMaps
 
 General [`ComposedMap`](@ref) chains can contain any number of polynomial,
 linear, Laplace, marginal, or custom invertible layers. The wrapper uses the
-composition's reference and direction, which are fixed at construction; rebuild
-the composition to change these settings. Layer parameters remain shared.
+composition's reference and direction. To change either setting, construct a
+new composition. The composition shares its layers' parameters.
 
 ```julia
 prior = MarginalMap([Uniform(-2, 4), LogNormal(0.2, 0.7)])
@@ -32,10 +32,12 @@ For general usage and conventions, see the [Distributions.jl multivariate distri
 Pages = ["distributions.md"]
 ```
 
-## Types
+## Type and constructors
 
 ```@docs
 TransportMapDistribution
+TransportMapDistribution(::Matrix{Float64}, ::Union{Int, Vector{Int}}, ::Bool)
+TransportMapDistribution(::Function, ::AbstractQuadratureWeights, ::Int, ::Bool)
 ```
 
 ## Sampling

@@ -1,42 +1,42 @@
 # # Quadrature Methods
 #
-# A crucial part of transport-map applications is selecting a suitable quadrature method.
-# Quadrature is used in map optimization, in particular when evaluating the Kullback–Leibler divergence
+# When fitting a map from a density, quadrature approximates the integral in
+# the Kullback–Leibler divergence.
 #
 # ```math
 # \mathcal{D}_{\mathrm{KL}}\left(T_{\#} \rho \| \pi\right)=\int \Big[\log \rho(\boldsymbol{z})-\log \pi(T(\boldsymbol{a}, \boldsymbol{z}))-\log |\operatorname{det} \nabla T(\boldsymbol{a}, \boldsymbol{z})| \Big] \rho(\boldsymbol{z}) \ \mathrm{d} \boldsymbol{z}
 # ```
 #
-# Here, $\boldsymbol{z}$ denotes the variable in the reference space with density
-# $\rho(\boldsymbol{z})$, $\pi(\boldsymbol{x})$ is the target density, and
-# $T(\boldsymbol{a}, \boldsymbol{z})$ is the transport map parameterized by $\boldsymbol{a}$.
+# Here, ``\boldsymbol{z}`` denotes the variable in the reference space with density
+# ``\rho(\boldsymbol{z})``, ``\pi(\boldsymbol{x})`` is the target density, and
+# ``T(\boldsymbol{a}, \boldsymbol{z})`` is the transport map parameterized by ``\boldsymbol{a}``.
 #
-# In practice we approximate the integral by a quadrature sum:
+# The term involving only the reference density is constant in the map
+# coefficients. After dropping it, approximate the remaining integral by
 # ```math
 # \sum_{i=1}^{N} w_{q,i}\Big[-\log\pi\bigl(T(\boldsymbol{a},\boldsymbol{z}_{q,i})\bigr)-\log |\det\nabla T(\boldsymbol{a},\boldsymbol{z}_{q,i}) |\Big]
 # ```
 #
-# The quadrature points $\boldsymbol{z}_{q,i}$ and weights $w_{q,i}$ must be chosen so the
-# sum approximates expectations with respect to the reference measure $\rho(\boldsymbol{z})$.
+# The quadrature points ``\boldsymbol{z}_{q,i}`` and weights ``w_{q,i}`` must be chosen so the
+# sum approximates expectations with respect to the reference measure ``\rho(\boldsymbol{z})``.
 
-# Especially in Bayesian inference, where evaluating the target density $\pi(\boldsymbol{x})$
-# can be expensive, using efficient quadrature methods is important to reduce the number of target evaluations [grashorn2024](@cite).
+# A quadrature rule with fewer points reduces the number of target density
+# evaluations. This matters when each evaluation requires running a model,
+# as in [grashorn2024](@cite).
 
 # ## Reference Density and Quadrature Choice
 #
-# Since quadrature is performed in the reference space $\boldsymbol{Z}$, the quadrature
-# method must match said space and reference density.
-# An overview is provided in the table below.
+# Choose a quadrature rule whose points and weights match the reference distribution.
 
 # | Quadrature rule | Reference | Notes |
 # | --- | --- | --- |
-# | [`MonteCarloWeights`](@ref) | any (default: $\mathcal{N}(0, 1)$) | Uses random sampling from the default reference |
+# | [`MonteCarloWeights`](@ref) | any (default: ``\mathcal{N}(0, 1)``) | Uses random sampling from the default reference |
 # | [`QuasiMonteCarloWeights`](@ref) | Univariate or multivariate normal | Select a sampler from [QuasiMonteCarlo.jl](https://docs.sciml.ai/QuasiMonteCarlo/stable/) |
 # | [`LatinHypercubeWeights`](@ref) | Same as quasi-Monte Carlo | Stratify each input coordinate |
 # | [`TensorProductWeights`](@ref) | any | Quadrature by full tensor-product of one-dimensional quadrature rule|
-# | [`GaussHermiteWeights`](@ref) | $\mathcal{N}(0, 1)$ | Tensor-product Gauss-Hermite quadrature |
-# | [`GaussLegendreWeights`](@ref) | $\mathcal{U}(-1, 1)$ or $\mathcal{U}(0, 1)$ | Tensor-product Gauss-Legendre quadrature|
-# | [`SparseSmolyakWeights`](@ref) | any (default: $\mathcal{N}(0, 1)$)| Sparse grid quadrature rule; fewer points than full tensor product |
+# | [`GaussHermiteWeights`](@ref) | ``\mathcal{N}(0, 1)`` | Tensor-product Gauss-Hermite quadrature |
+# | [`GaussLegendreWeights`](@ref) | ``\mathcal{U}(-1, 1)`` or ``\mathcal{U}(0, 1)`` | Tensor-product Gauss-Legendre quadrature|
+# | [`SparseSmolyakWeights`](@ref) | any (default: ``\mathcal{N}(0, 1)``)| Sparse grid quadrature rule; fewer points than full tensor product |
 
 
 # ## Sampling-based Quadrature
@@ -45,7 +45,7 @@
 # Monte Carlo estimates an expectation by sampling from the reference density
 # (default `Normal()` for `MonteCarloWeights(n, d)`) and forming the sample average.
 # It is simple and robust; weights are uniform.
-# Convergence is stochastic ($O(n^{-1/2})$) but independent of dimension.
+# Convergence is stochastic (``O(n^{-1/2})``) but independent of dimension.
 
 #md using TransportMaps # hide
 #md using Distributions # hide
@@ -169,7 +169,7 @@ fig, ax, plt = sampleplot( # hide
 # while maintaining accuracy for smooth functions.
 #
 # Sparse Smolyak grids use carefully chosen coefficients to cancel redundant high-dimensional
-# interactions, reducing points from $O(n^d)$ to approximately $O(n \log(n)^{d-1})$.
+# interactions, reducing points from ``O(n^d)`` to approximately ``O(n \log(n)^{d-1})``.
 # Negative weights are expected and necessary for high-order correction terms.
 
 # Different knot choices ([`GaussHermiteKnots()`](@ref), [`GaussLegendreKnots()`](@ref),

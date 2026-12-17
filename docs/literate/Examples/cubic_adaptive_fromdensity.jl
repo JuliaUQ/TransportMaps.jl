@@ -1,15 +1,15 @@
 # # Cubic: Adaptive Map from Density
 
 # This example demonstrates the adaptive map construction from
-# a given density $\pi(\boldsymbol{x})$. The target is the normalized joint density
+# a given density ``\pi(\boldsymbol{x})``. The target is the normalized joint density
 # ```math
 # \pi(\boldsymbol{x}) = \frac{1}{0.5}\phi\!\left(\frac{x_1}{0.5}\right)\frac{1}{0.1}\phi\!\left(\frac{x_2-x_1^3}{0.1}\right).
 # ```
 
 # Here ``\phi`` is the standard-normal density.
 #
-# This density is similar to the banana density, however, it has a cubic instead of a
-# quadratic term in the second term of the product.
+# The center of the conditional density of ``x_2`` follows the cubic curve
+# ``x_1^3``.
 
 # ## Key Differences from Sample-Based ATM
 # Unlike the sample-based adaptive transport map approach (see [Banana: Adaptive Map from Samples](@ref)),
@@ -25,9 +25,7 @@
 # - **No cross-validation**: The density-based approach uses a simple train-validation split rather than k-fold
 #   cross-validation, making it more computationally efficient.
 
-# More information is found in the manual page [Adaptive Transport Maps](@ref).
-
-# We start with loading the necessary packages:
+# See [Adaptive Transport Maps](@ref) for details.
 
 using TransportMaps
 using Distributions
@@ -43,7 +41,7 @@ set_theme!(transportmap_theme()) # hide
 
 # ## Defining the Target Density
 # We define the log-density function and wrap it in a `MapTargetDensity` object.
-# `MapTargetDensity` uses automatic differentiation by default to compute gradients.
+# `MapTargetDensity` is a wrapper around a log-density function that uses automatic differentiation by default to compute gradients.
 logtarget(x) = logpdf(Normal(0, 0.5), x[1]) + logpdf(Normal(0, 0.1), x[2] - x[1]^3)
 
 target = MapTargetDensity(logtarget)
@@ -51,13 +49,14 @@ target = MapTargetDensity(logtarget)
 
 # ## Choosing a Quadrature Method
 # For density-based ATM, we need to specify quadrature points and weights for numerical integration.
-# Here, we use Smolyak sparse grid quadrature with level 3 in 2 dimensions, which provides a good
+# Here, we use Smolyak sparse grid quadrature with order 3 in 2 dimensions, which provides a good
 # balance between accuracy and computational cost.
 quadrature = SparseSmolyakWeights(3, 2)
 
 # ## Adaptive Map Construction
-# We construct the adaptive transport map with a global budget of 10 terms (including the initial constant terms).
-# The algorithm will iteratively add terms to the components that maximize the reduction in KL divergence.
+# Fit the adaptive map with a budget of 10 terms, including the initial
+# constant terms. At each step, the algorithm adds the candidate term with
+# the largest absolute gradient of the training objective.
 #
 # For model selection, we provide validation quadrature points using Latin hypercube sampling.
 # The algorithm returns the map with the best validation KL divergence.
@@ -74,11 +73,9 @@ println(hist)
 
 # ## Convergence Analysis
 
-# The optimization history allows us to analyze the convergence behavior and model selection.
-# We can plot both the training and validation KL divergence over iterations, as well as
-# the maximum gradient magnitude among all candidate terms at each iteration.
-# The gradient plot shows the maximum absolute gradient value among all candidate terms
-# at each iteration. This indicates how much improvement we expect from adding the best term.
+# The upper panel compares the training and validation KL divergences.
+# The lower panel shows the largest absolute gradient among the candidate
+# terms before each addition.
 
 #md save_docplot("cubic-density-convergence.svg") do # hide
 convergence_fig = Figure(size = (600, 650))
@@ -100,18 +97,18 @@ linkxaxes!(objective_ax, gradient_ax)
 #md end # hide
 # ![Cubic density: Convergence](cubic-density-convergence.svg)
 
-# We observe that:
-# - The training objective decreases monotonically as expected
-# - The validation objective reaches a minimum and then may increase, indicating potential overfitting
-# - The gradient magnitudes decrease over iterations, showing diminishing returns from adding new terms
-# - The algorithm automatically selects the model with the best validation performance. Here, it is the map fitted at iteration 7.
+# Both KL divergences decrease in steps. At iterations 5, 7, and 9, the
+# maximum absolute gradient is nearly zero and neither objective changes.
+# The gradient rises again at iterations 6 and 8, when both objectives improve.
+# The validation KL divergence first reaches its minimum at iteration 8 and
+# stays there at iteration 9, so the algorithm selects the fit from iteration 8.
 
-# Generate samples and compare response
+# Generate samples from the fitted map.
 samples_z = randn(2000, 2)
 mapped_samples = evaluate(T, samples_z)
 #md nothing #hide
 
-# We compare the computed map with the target pdf
+# Compare the generated samples with contours of the target density.
 x1 = -2:0.01:2
 x2 = -2:0.01:2
 
@@ -128,9 +125,7 @@ contour!(density_ax, x1, x2, pdf_val; colormap = :viridis)
 # ![Cubic density: TM samples and density contour](cubic-density.svg)
 
 # ## Selected Multi-Index Sets
-# We can visualize which polynomial terms were selected for each map component.
-# The adaptive algorithm automatically determines the sparsity pattern based on the
-# gradient information, potentially discovering non-trivial interaction structures.
+# Plot the selected polynomial terms for each map component.
 
 #md save_docplot("cubic-density-terms.svg") do # hide
 terms_fig = Figure(size = (600, 600))
@@ -149,7 +144,7 @@ end
 #md end # hide
 # ![Cubic density: Terms in the multi-index sets of the two map components](cubic-density-terms.svg)
 
-# The selected terms reveal the structure the algorithm discovered:
-# - Component 1 only contains univariate terms due to the triangular structure, i.e., $T^1(z_1)$
-# - Component 2 also only contains terms with no-mixed multivariate polynomials. This means, $T^2$ does depend on both $z_1$ and $z_2$, but there are no non-linear interaction terms.
-# - The adaptive approach avoids unnecessary terms, resulting in a sparse representation. This is shown by the final form which contains 7 terms instead of the maximum possible 10 terms.
+# The first component depends only on ``z_1`` by construction. The second component
+# uses separate polynomial terms in ``z_1`` and ``z_2``. The selected map uses nine
+# of the ten available terms. The initial fit already contains two constant
+# terms, one per component, and each subsequent iteration adds one term.

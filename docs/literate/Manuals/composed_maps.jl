@@ -1,8 +1,7 @@
 # # Composing Maps
 #
-# Composing maps allows a combination of simple transformations into a more flexible transport.
-# [`ComposedMap`](@ref) chains fixed coordinate transformations and fitted maps, providing
-# evaluation, inversion, and density calculations for the complete composition.
+# Use [`ComposedMap`](@ref) to combine fixed coordinate transformations and fitted
+# maps, then evaluate, invert, or compute densities for the full composition.
 #
 # For maps ``T_1,\ldots,T_K`` with compatible domains, define intermediate
 # coordinates ``u_0=z`` and ``u_k=T_k(u_{k-1})``. The composition is
@@ -57,33 +56,46 @@ z = evaluate(C, x)          # correction(linear(x))
 x_recovered = inverse(C, z) # inverse layers in reverse order
 #md nothing # hide
 
+#md using TransportMaps, Distributions # hide
+
+linear = LinearMap([1.0, -1.0], [2.0, 3.0])
+correction = PolynomialMap(2, 2)
+correction.forwarddirection = :reference
+C = correction ∘ linear
+
+x = [0.2, -0.4]
+z = evaluate(C, x)          # correction(linear(x))
+x_recovered = inverse(C, z) # inverse layers in reverse order
+#md nothing # hide
+
 # The equivalent constructor is `ComposedMap(linear, correction)`: constructor
 # arguments follow **evaluation order**, with the first map applied first.
 # More generally, `A ∘ B ∘ C` is equivalent to `ComposedMap(C, B, A)`.
 # The operator infers direction and reference from the supplied maps; use
 # `ComposedMap` to set these keywords explicitly, as shown below.
 #
-# These constructors initialize the maps. Fit the polynomial layer separately
-# using the procedures in [Optimization](@ref "Optimization of the Map Coefficients"). `ComposedMap` uses
-# the supplied layers and their current parameters.
+# The constructors for `ComposedMap` only initialize the maps, they do not change or optimize the maps.
+# Fitting polynomial layers separately is done using the procedures in [Optimization](@ref "Optimization of the Map Coefficients").
+# `ComposedMap` uses the supplied layers and their current parameters.
 #
-# Matrices contain one observation per row:
+# Tuples, vectors, and nested compositions of maps are also accepted in `ComposedMap`. For example, the following are equivalent:
+# `ComposedMap((linear, correction))`, `ComposedMap([linear, correction])`, and
+# `ComposedMap(ComposedMap(linear), correction)`.
+# Nested compositions are flattened automatically. `C.layers` then contains the
+# individual maps in evaluation order. For example, if a new map is composed out of an existing composition, the new composition will contain the original layers, not the nested composition:
 
-X = [0.2 -0.4; 0.5 0.1]
-Z = evaluate(C, X)
-X_recovered = inverse(C, Z)
+#md using TransportMaps, Distributions # hide
+
+println(length(C.layers))
+C_new = C ∘ linear
+println(length(C_new.layers))
 #md nothing # hide
 
-# Tuples, vectors, and nested compositions are also accepted:
-# `ComposedMap((linear, correction))`, `ComposedMap([linear, correction])`, and
-# `ComposedMap(ComposedMap(linear), correction)` have the same evaluation order.
-# Nested compositions are flattened automatically: `C.layers` contains the
-# individual maps in evaluation order. Repeatedly adding corrections uses the
-# same flat execution loop, without encoding chain length or nesting in its
-# type. Direction and reference are resolved once from the original constructor
-# arguments, preserving explicit settings on nested compositions.
-# Layers must have matching dimensions and compatible supports. `LinearMap()`
-# is a dimension-free identity.
+# The new map has three layes, even though only two maps were used for its construction.
+#
+# When constructing a `ComposedMap` the map's direction and reference are resolved once from the original constructor
+# arguments, also preserving explicit settings on nested compositions.
+# Obviously, layers must have matching dimensions and compatible supports in order to be composed.
 #
 # ## Fixed Coordinate Transformations
 #
@@ -179,21 +191,21 @@ parameters = evaluate(physical_map, [0.0, 0.0])
 #
 # ## Direction and Density Evaluation
 #
-# `forwarddirection` specifies the endpoints of the **whole** composition:
+# [`forwarddirection`](@ref) specifies the endpoints of the **whole** composition:
 #
 # - `:reference`: target to reference; sampling uses `inverse`.
 # - `:target`: reference to target; sampling uses `evaluate`.
 #
 # Use `forwarddirection(map)` to inspect a map's direction, including fixed
-# linear maps and inverse wrappers. It describes `evaluate` and does not
-# change the transformation. An inverse wrapper reports the opposite
+# linear maps and inverse wrappers. Note that the function reports the direction of `evaluate`.
+# `forwarddirection(InverseMap(C))` then reports the opposite
 # direction of its wrapped map.
 #
-# The keyword does not reverse any layer. If omitted, directions are inferred
+# If the direction is omitted, directions are inferred
 # from layer metadata and must agree. If no layer supplies a direction, inverse
 # layers supply the opposite of their wrapped maps' direction; other linear-only
 # chains default to `:reference`.
-# This also applies to `∘`; composing maps with conflicting directions requires
+# If necessary, composing maps with conflicting directions can be constructed using
 # an explicit `ComposedMap` constructor with a `forwarddirection` keyword.
 #
 # The reference density is taken from the last layer with reference metadata
@@ -210,16 +222,19 @@ C_with_reference = ComposedMap(
 )
 #md nothing # hide
 
-# To calculate the density or log-density of a map, create a [`TransportMapDistribution`](@ref) from the composition. Its `pdf` and `logpdf` evaluate the target-density approximation at target coordinates. The Jacobian determinant is included automatically.
+# As with other maps, the composition can be wrapped in [`TransportMapDistribution`](@ref) to evaluate the
+# fitted density in target coordinates. Its `pdf` and `logpdf` methods include
+# the Jacobian determinant of the full composition.
+
+map_distribution = TransportMapDistribution(C)
+density = pdf(map_distribution, x)
+log_density = logpdf(map_distribution, x)
+
 #
 # When density evaluation inverts a bounded polynomial or marginal layer,
 # points outside its image have zero density, including through inverse wrappers.
 # Distribution construction also validates wrapped layers, such as rejecting
 # a linear map with a zero scale.
-
-map_distribution = TransportMapDistribution(C)
-density = pdf(map_distribution, x)
-log_density = logpdf(map_distribution, x)
 
 # `jacobian` returns the forward determinant, and
 # `logabsdetjacobian` accumulates layer log-determinants:
@@ -243,8 +258,7 @@ log_determinant = logabsdetjacobian(C, x)
 # T_new = T ∘ Q
 # ```
 #
-# This stores `Q` followed by the individual layers of `T`; evaluation does not
-# recurse through the previous compositions. The maps themselves are shared,
+# This stores `Q` followed by the individual layers of `T`. Note that the maps themselves are shared,
 # so changing a fitted layer's parameters affects every composition using it.
 #
 # For a target-to-reference map ``S``, apply a reference-directed correction
