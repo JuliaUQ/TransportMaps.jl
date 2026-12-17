@@ -1,9 +1,8 @@
 # # Banana: Map from Density
 #==
 
-Fit polynomial transport maps to the same banana density using standard normal
-and uniform references. The example compares the resulting samples and explains
-why the uniform reference uses a higher-degree map.
+This example fits polynomial transport maps to a banana density using standard normal
+and uniform references. The example compares the resulting samples between the two maps and the true density, and visualizes the fitted maps and their coefficients.
 ==#
 
 using TransportMaps

@@ -41,7 +41,7 @@ set_theme!(transportmap_theme()) # hide
 
 # ## Defining the Target Density
 # We define the log-density function and wrap it in a `MapTargetDensity` object.
-# `MapTargetDensity` uses automatic differentiation by default to compute gradients.
+# `MapTargetDensity` is a wrapper around a log-density function that uses automatic differentiation by default to compute gradients.
 logtarget(x) = logpdf(Normal(0, 0.5), x[1]) + logpdf(Normal(0, 0.1), x[2] - x[1]^3)
 
 target = MapTargetDensity(logtarget)
@@ -49,7 +49,7 @@ target = MapTargetDensity(logtarget)
 
 # ## Choosing a Quadrature Method
 # For density-based ATM, we need to specify quadrature points and weights for numerical integration.
-# Here, we use Smolyak sparse grid quadrature with level 3 in 2 dimensions, which provides a good
+# Here, we use Smolyak sparse grid quadrature with order 3 in 2 dimensions, which provides a good
 # balance between accuracy and computational cost.
 quadrature = SparseSmolyakWeights(3, 2)
 

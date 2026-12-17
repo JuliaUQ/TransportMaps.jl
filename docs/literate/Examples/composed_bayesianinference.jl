@@ -48,7 +48,7 @@ logprior(θ) = logpdf(sequential_prior, θ)
 
 # ## Noisy Measurements and Sequential Observations
 #
-# ``Y_i`` denotes the random tip-displacement reading in the ``i``th repeated
+# ``Y_i`` denotes the random tip-displacement measurement in the ``i``th repeated
 # measurement of the **same** loaded beam. The measurement error is modelled as
 #
 # ```math
@@ -57,7 +57,7 @@ logprior(θ) = logpdf(sequential_prior, θ)
 # ```
 #
 # with a noise standard deviation ``\sigma=0.01\,\mathrm{m}``.
-# The example uses these four readings.
+# The example uses the following four tip-displacement readings, in metres:
 
 σ = 0.01 # m
 observations = [
@@ -68,8 +68,9 @@ observations = [
 ]
 #md nothing #hide
 
-# Fit one new map after each reading. At step ``k``, use the previous posterior
-# as the prior for the new observation ``y_k``.
+# The goal of sequential updating is to estimate a posterior distribution for each new measurement ``y_k``.
+# At step ``k``, this procedure uses the previous posterior as the prior for the new observation ``y_k``.
+# Using TMs in this framework is relatively straightforward, since we can fit a new correction map after each measurement.
 
 loglikelihood(θ, y) = logpdf(Normal(beam_model(θ), σ), y)
 logposterior(θ, k) = logprior(θ) +
@@ -86,8 +87,8 @@ logposterior(θ, k) = logprior(θ) +
 #
 # ## Fit One New Correction per Observation
 #
-# Starting with ``T_0=P``, fit a correction ``Q_k`` for each new reading
-# ``y_k`` using the sequential construction of [rubio2021](@cite):
+# Starting with ``T_0=P``, fit a correction ``Q_k`` for each new value ``y_k``
+# using the sequential construction of [rubio2021](@cite):
 #
 # ```math
 # r_k(z)\propto\rho(z)\,\ell_k(T_{k-1}(z)),\qquad
@@ -137,16 +138,13 @@ for observation in observations
 end
 #md nothing # hide
 
-# The final transport is ``T_4=P\circ Q_1\circ\cdots\circ Q_4``. Each update
-# can carry forward approximation error from earlier fits. The diagnostic below
-# checks the fitted posterior against the target density given all observations.
+# The final transport is ``T_4=P\circ Q_1\circ\cdots\circ Q_4``.
 #
-# ### Distribution Snapshots
+# ### Distribution Evolution
 #
-# Reuse the same reference draws to show ``z``, ``P(z)``, and ``T_k(z)``.
-# Colors identify corresponding draws. The arrows label the resulting
-# transports; the panels are distribution snapshots, not successive layer
-# evaluations. Each posterior map starts from the original reference draws.
+# To visualize the sequential inference, we generate samples from the reference distribution and map them through each posterior transport.
+# The resulting samples are plotted alongside contours of the exact posterior densities, and the arrows indicate the resulting successive transports.
+# Note that each map starts from the same initial reference samples.
 
 reference_samples = randn(MersenneTwister(42), 1200, 2)
 reference_map = ComposedMap(LinearMap(2); forwarddirection = :target)
@@ -216,32 +214,3 @@ end # hide
 #md     fig # hide
 #md end # hide
 # ![Standard-normal reference, beam parameter prior, and four beam posterior approximations after 1, 2, 3, and 4 readings over exact Bayesian density contours](composed-map-samples.svg)
-
-# ### Checking the Accumulated Approximation
-#
-# Evaluate the log-density ratio on independent reference draws. It is
-# constant for an exact transport, so its variance measures approximation error:
-#
-# ```math
-# V_k=\tfrac12\operatorname{Var}_{Z\sim\rho}\!\left[
-# \log\bar\pi_k(T_k(Z))+\log|\det \mathbf{J}_{T_k}(Z)|-\log\rho(Z)
-# \right].
-# ```
-
-validation_samples = randn(MersenneTwister(123), 2000, 2)
-posterior_diagnostics = map(eachindex(observations)) do n
-    transport = posterior_maps[n + 1]
-    parameters = evaluate(transport, validation_samples)
-    logratios = [logposterior(θ, n) for θ in eachrow(parameters)] .+
-        logabsdetjacobian(transport, validation_samples) .-
-        logpdf(sequential_reference, validation_samples)
-    var(logratios) / 2
-end
-#md nothing # hide
-
-#md using Markdown # hide
-#md Markdown.parse("| Total observations assimilated | Variance diagnostic |\n|:--|--:|\n" * join(["| $n | $(round(posterior_diagnostics[n]; sigdigits = 3)) |" for n in eachindex(observations)], "\n")) # hide
-#
-# Smaller values indicate a better fit to the accumulated posterior, though
-# they do not guarantee global accuracy.
-#

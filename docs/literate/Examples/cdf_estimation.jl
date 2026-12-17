@@ -11,7 +11,7 @@ set_theme!(transportmap_theme()) # hide
 # ## Logistic density
 #
 # The standard logistic distribution has CDF ``F(x)=1/(1+e^{-x})`` and density
-# ``p(x)=F(x)(1-F(x))``. Only the log-density is used for fitting.
+# ``p(x)=F(x)(1-F(x))``. In this example, we use the log-density for fitting.
 
 distribution = Logistic(0, 1)
 x = range(-5, 5; length = 300)
@@ -25,12 +25,13 @@ density_fig, density_ax, plt = lines(
 #md end # hide
 # ![Standard logistic density](logistic-density.svg)
 
-# ## Fit both references
+# ## Fit normal and uniform references
 #
-# Both maps have degree nine and use reference-matched Gaussian quadrature at
-# level eight. The uniform map uses shifted Legendre polynomials, and the normal
-# map uses the default linearized Hermite basis. Density-based fitting constructs ``T: z \mapsto x``;
-# its inverse ``S=T^{-1}`` maps the logistic target into reference space.
+# For both maps we will use degree nine and use reference-matched Gaussian quadrature at
+# order eight. The uniform map uses shifted Legendre polynomials, and the normal
+# map uses the default linearized Hermite basis. The density-based fitting of this example
+# constructs ``T: z \mapsto x``;
+# its inverse ``S=T^{-1}`` then maps the logistic target into reference space.
 
 target = MapTargetDensity(x -> logpdf(distribution, x[1]))
 uniform_reference = Uniform(0, 1)
@@ -44,8 +45,8 @@ normal_result = optimize!(normal_map, target, GaussHermiteWeights(8, normal_map)
 # ## Pullback densities
 #
 # For either reference density ``\rho``, the fitted target PDF is
-# ``\hat p(x)=\rho(S(x))|S'(x)|``. This comparison reveals slope errors that can
-# be hard to see in the map curves.
+# ``\hat p(x)=\rho(S(x))|S'(x)|``. This density can be compared with the original density
+# to reveal how well the map fits the target.
 
 X = reshape(collect(x), :, 1)
 uniform_pdf = pullback(uniform_map, X)
@@ -104,8 +105,8 @@ end
 #
 # To compare the same quantities for both references, use
 # ``\hat F(x)=G(S(x))`` and ``\hat F^{-1}(u)=T(G^{-1}(u))``.
-# In particular, the normal-reference inverse map is not itself a CDF.
-# We omit ``u=0,1``, where the logistic quantile diverges.
+# Note that in this case the CDF is equivalent to the map to a uniform density, while the quantile is equivalent to the map from a uniform density.
+# The CDF and quantile are plotted on common scales for both references.
 
 u = range(0.02, 0.98; length = 300)
 #md save_docplot("logistic-cdf.svg") do # hide

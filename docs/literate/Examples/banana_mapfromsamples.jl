@@ -2,7 +2,7 @@
 
 #==
 
-Fit a polynomial transport map to samples from a banana distribution. The
+This example Fits a polynomial transport map to samples from a banana distribution. The
 fitted map lets you draw new samples and estimate the target density from
 the observations.
 
@@ -53,7 +53,7 @@ linear_map = LinearMap(target_samples)
 # Use [`evaluate`](@ref) to map target samples to the reference and [`inverse`](@ref)
 # to map reference draws back to the target. During fitting, the linear map
 # standardizes the data. In the composition `normal_map ∘ linear_map`, the linear
-# map is applied first.
+# map is applied first. This is because the samples are in target space, so the linear map must be applied before the polynomial map.
 
 normal_map = PolynomialMap(2, 2, Normal(), Softplus())
 normal_result = optimize!(normal_map, target_samples, linear_map)
