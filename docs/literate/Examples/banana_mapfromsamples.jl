@@ -2,7 +2,7 @@
 
 #==
 
-This example Fits a polynomial transport map to samples from a banana distribution. The
+This example fits a polynomial transport map to samples from a banana distribution. The
 fitted map lets you draw new samples and estimate the target density from
 the observations.
 
