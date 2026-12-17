@@ -12,7 +12,7 @@
 # We use the reference-to-target map ``T`` defined in the [Introduction](introduction.md),
 # with an independent product reference ``\rho(\boldsymbol{z})=\prod_j\rho_j(z_j)``.
 #
-# The conditional density for $x_k$ given $x_1, \dots, x_{k-1}$ is defined as:
+# The conditional density for ``x_k`` given ``x_1, \dots, x_{k-1}`` is defined as:
 #
 # ```math
 # \widehat{\pi}(x_k \mid x_1, \dots, x_{k-1}) = \rho_k(z_k) \left| \partial_k T^k(z_1,\ldots,z_k) \right|^{-1},\qquad \boldsymbol{z}_{1:k}=T_{1:k}^{-1}(\boldsymbol{x}_{1:k}).
@@ -34,7 +34,7 @@
 # ```math
 # \pi(x_1, x_2) = \phi(x_1) \cdot \phi(x_2 - x_1^2),
 # ```
-# where $\phi$ is the standard normal PDF.
+# where ``\phi`` is the standard normal PDF.
 
 # Define the target log-density and construct a map as in [Getting Started](getting_started.md):
 using TransportMaps
@@ -58,8 +58,8 @@ optimize!(M, target, quadrature)
 
 # ## Conditional Density Evaluation
 #
-# In this two-dimensional example, fix $x_1=0.5$ and evaluate the fitted
-# conditional density at several values of $x_2$.
+# In this two-dimensional example, fix ``x_1=0.5`` and evaluate the fitted
+# conditional density at several values of ``x_2``.
 
 # Define the conditioning variable and the variable to evaluate the conditional density:
 x₁ = 0.5
@@ -84,8 +84,8 @@ fig, ax, plt = lines( # hide
 
 # ## Conditional Sampling
 #
-# We can also sample from the conditional density $\pi(x_2 | x_1)$.
-# First, we sample $z_2$ in the standard normal space and then evaluate the conditional map:
+# We can also sample from the conditional density ``\pi(x_2 | x_1)``.
+# First, we sample ``z_2`` in the standard normal space and then evaluate the conditional map:
 
 # Single value sampling:
 z₂ = randn()
@@ -136,7 +136,7 @@ axislegend(ax) # hide
 
 # ## Multiple Conditioning Scenarios
 #
-# Vary $x_1$ to see how the conditional density of $x_2$ shifts along the
+# Vary ``x_1`` to see how the conditional density of ``x_2`` shifts along the
 # banana's quadratic curve. Light solid lines show the true densities.
 # Dashed lines show the fitted transport map densities.
 

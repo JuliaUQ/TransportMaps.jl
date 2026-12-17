@@ -8,14 +8,14 @@ using TransportMaps, CairoMakie, LaTeXStrings, Distributions # hide
 set_theme!(transportmap_theme()) # hide
 #md using Main.DocPlots: save_docplot # hide
 
-# The $k$-th component of a triangular transport map is defined as $T^k: \mathbb{R}^k \to \mathbb{R}$ [baptista2023](@cite)
+# The ``k``-th component of a triangular transport map is defined as ``T^k: \mathbb{R}^k \to \mathbb{R}`` [baptista2023](@cite)
 # ```math
 # T^k(z_1, z_2,\dots,z_k; \boldsymbol{a}) = f(z_1, z_2,\dots,z_{k-1},0;\boldsymbol{a}) + \int_{0}^{z_k} g(\partial_k f(z_1, z_2,\dots,z_{k-1},\xi;\boldsymbol{a})) \ \mathrm{d} \xi.
 # ```
-# Positivity of $g$ ensures that each component is strictly increasing in its last
+# Positivity of ``g`` ensures that each component is strictly increasing in its last
 # coordinate. Global invertibility also requires suitable component ranges; see the
 # [Introduction](introduction.md).
-# A common choice for $g$ is the softplus function, defined as $g(x) = \log(1 + e^x)$.
+# A common choice for ``g`` is the softplus function, defined as ``g(x) = \log(1 + e^x)``.
 #
 # ## [Rectifier Functions](@id rectifier-functions)
 #
@@ -116,41 +116,41 @@ Legend(fig[4, 1], positive_ax; nbanks = 2, framevisible = false, tellwidth = fal
 
 # ## Polynomial Expansion and Map Structure
 #
-# Expand $f$ in multivariate basis functions with coefficients $\boldsymbol{a}$.
+# Expand ``f`` in multivariate basis functions with coefficients ``\boldsymbol{a}``.
 # ```math
 # f(z_1, z_2,\dots,z_k; \boldsymbol{a}) = \sum_{\alpha \in \mathcal{A}_k} a_{\alpha} \Psi_{\alpha}(z_1, z_2,\dots,z_k)
 # ```
-# Here, $\Psi_{\alpha}(z_1, z_2,\dots,z_k) = \prod_{i=1}^{k} \psi_{\alpha_i}(z_i)$ are multivariate basis functions constructed from univariate basis functions $\psi_{\alpha_i}(z_i)$,
-# and $\mathcal{A}_k$ is the multi-index set that determines which polynomial terms are included in the expansion.
+# Here, ``\Psi_{\alpha}(z_1, z_2,\dots,z_k) = \prod_{i=1}^{k} \psi_{\alpha_i}(z_i)`` are multivariate basis functions constructed from univariate basis functions ``\psi_{\alpha_i}(z_i)``,
+# and ``\mathcal{A}_k`` is the multi-index set that determines which polynomial terms are included in the expansion.
 
-# Choose a sparse multi-index set $\mathcal{A}_k$ when a small number of terms
+# Choose a sparse multi-index set ``\mathcal{A}_k`` when a small number of terms
 # can capture the dependencies. The same idea is used in sparse polynomial
 # chaos expansions for uncertainty propagation [luthen2021](@cite).
 # For an application of sparse polynomial transport maps to Bayesian model
 # updating, see [fritsch2026](@cite).
 #
 # TransportMaps.jl implements three map structures from [marzouk2016](@cite)
-# and hyperbolic truncation based on the $q$-quasi-norm from [blatman2011](@cite).
+# and hyperbolic truncation based on the ``q``-quasi-norm from [blatman2011](@cite).
 #
-# - **Total Order Map**: Includes all terms up to a specified total degree $p$ for $d$ dimensions. In order to maintain the triangular structure,
-#   the $k$-th component of the map only depends on the first $k$ variables. Thus, the multivariate basis for the $k$-th component
-#   is constructed from the first $k$ univariate bases. The multi-index set $\alpha$ satisfies:
+# - **Total Order Map**: Includes all terms up to a specified total degree ``p`` for ``d`` dimensions. In order to maintain the triangular structure,
+#   the ``k``-th component of the map only depends on the first ``k`` variables. Thus, the multivariate basis for the ``k``-th component
+#   is constructed from the first ``k`` univariate bases. The multi-index set ``\alpha`` satisfies:
 # ```math
 # \mathcal{A}_k^{TO} = \{\boldsymbol{\alpha}: ||\boldsymbol{\alpha}||_1  \leq p \ \wedge \ \alpha_i = 0, \ \forall \ i > k\}
 # ```
 #
-# - **No-Mixed Terms Map**: Excludes mixed terms, retaining only pure terms for each variable. The multi-index set $\alpha$ satisfies:
+# - **No-Mixed Terms Map**: Excludes mixed terms, retaining only pure terms for each variable. The multi-index set ``\alpha`` satisfies:
 # ```math
 # \mathcal{A}_k^{NM} = \{\boldsymbol{\alpha}: ||\boldsymbol{\alpha}||_1  \leq p \ \wedge \ \alpha_i \alpha_j = 0,  \ \forall \ i \neq j \ \wedge \ \alpha_i = 0,  \ \forall \ i > k\}
 # ```
 #
-# - **Diagonal Map**: Includes only diagonal terms, where each variable is independent of the others. The multi-index set $\alpha$ for the $k$-th component satisfies:
+# - **Diagonal Map**: Includes only diagonal terms, where each variable is independent of the others. The multi-index set ``\alpha`` for the ``k``-th component satisfies:
 # ```math
 # \mathcal{A}_k^{D} = \{\boldsymbol{\alpha}: ||\boldsymbol{\alpha}||_1  \leq p \ \wedge \ \alpha_i = 0, \ \forall \ i \neq k\}
 # ```
 #
 # - **Hyperbolic / q‑norm truncation**: Includes multi‑indices whose quasi‑norm
-#   is bounded by $p$. For $q \in (0,1]$ define
+#   is bounded by ``p``. For ``q \in (0,1]`` define
 # ```math
 # \mathcal{A}_k^{q}=\{\boldsymbol{\alpha}\in\mathbb{N}_0^d:\|\boldsymbol{\alpha}\|_q \le p,\ \alpha_i=0\text{ for }i>k\},
 # \qquad
@@ -162,7 +162,7 @@ Legend(fig[4, 1], positive_ax; nbanks = 2, framevisible = false, tellwidth = fal
 #
 # ## Constructing Maps with Different Parameterizations
 
-# Construct two-dimensional maps with degree $p=3$, a softplus rectifier, and
+# Construct two-dimensional maps with degree ``p=3``, a softplus rectifier, and
 # a Hermite basis. The constructors differ in which polynomial terms they include.
 
 # ### Total Order Map
@@ -183,7 +183,7 @@ M_d = DiagonalMap(2, 3, Normal(), Softplus(), HermiteBasis())
 #md nothing # hide
 
 # ### Hyperbolic Map
-# Finally, we also construct a map with hyperbolic truncation with $q = 0.7$:
+# Finally, we also construct a map with hyperbolic truncation with ``q = 0.7``:
 M_q = HyperbolicMap(2, 3, 0.7, Normal(), Softplus(), HermiteBasis())
 ## alternative: PolynomialMap(2, 3, Normal(), Softplus(), HermiteBasis(), :hyperbolic, 0.5)
 #md nothing # hide
@@ -224,7 +224,7 @@ axislegend(ax; position = :rt) # hide
 # ```math
 # p(x) = \phi(x_1) \cdot \phi(x_2 - x_1^3 - x_1^2)
 # ```
-# where $\phi$ is the standard normal PDF.
+# where ``\phi`` is the standard normal PDF.
 
 # Define the cubic target density and visualize it:
 logtarget(x) = logpdf(Normal(), x[1]) + logpdf(Normal(), x[2] - x[1]^3 - x[1]^2)
@@ -247,7 +247,7 @@ target = MapTargetDensity(logtarget)
 quadrature = SparseSmolyakWeights(3, M_to)
 #md nothing #hide
 
-# Generate samples in the standard normal space $\boldsymbol{Z}$ for the variance diagnostic:
+# Generate samples in the standard normal space ``\boldsymbol{Z}`` for the variance diagnostic:
 samples_z = randn(1000, 2)
 #md nothing #hide
 

@@ -8,7 +8,7 @@
 # One way to construct a transport map is to directly optimize its parameters based on the (unnormalized) target density, as shown in [Banana: Map from Density](@ref).
 # This approach requires access to the target density function and uses quadrature schemes to approximate integrals, as introduced in [Quadrature Methods](@ref).
 #
-# Formally, we define the following optimization problem to determine the coefficients $\boldsymbol{a}$ of the parameterized map $T$:
+# Formally, we define the following optimization problem to determine the coefficients ``\boldsymbol{a}`` of the parameterized map ``T``:
 # ```math
 # \min_{\boldsymbol{a}} \sum_{i=1}^{N} w_{q,i}\Big[-\log\widetilde{\pi}\bigl(T(\boldsymbol{a},\boldsymbol{z}_{q,i})\bigr)-\log |\det\nabla T(\boldsymbol{a},\boldsymbol{z}_{q,i}) |\Big]
 # + \lambda_1 \sum_{j \in P}\sqrt{a_j^2 + \varepsilon^2}
@@ -143,12 +143,12 @@ axislegend(ax; position = :lb) # hide
 # When the map is constructed from samples, the optimization problem is formulated by
 # minimizing ``\mathcal{D}_{\mathrm{KL}}(S_{\#}\pi\,\|\,\rho)`` and approximating the
 # target expectation with a sample average, as derived in the [Introduction](introduction.md).
-# We denote the transport map by $S$, which pushes forward the target distribution to the reference distribution.
+# We denote the transport map by ``S``, which pushes forward the target distribution to the reference distribution.
 # This leads to the following optimization problem:
 # ```math
 # \min_{\boldsymbol{a}} -\frac{1}{M} \sum_{i=1}^{M} \left[\log \rho\left(S(\boldsymbol{a}, \boldsymbol{x}_i)\right) + \log \left|\det \nabla S(\boldsymbol{a}, \boldsymbol{x}_i)\right|\right]
 # ```
-# where $\{\boldsymbol{x}_i\}_{i=1}^M$ are samples from the target distribution, and $\rho(\cdot)$ is the density of the reference distribution.
+# where ``\{\boldsymbol{x}_i\}_{i=1}^M`` are samples from the target distribution, and ``\rho(\cdot)`` is the density of the reference distribution.
 
 # Pass a matrix with one sample per row to [`optimize!`](@ref). By default,
 # `LinearMap()` leaves the samples in their original coordinates. Pass
