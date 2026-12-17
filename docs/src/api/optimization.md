@@ -19,5 +19,9 @@ MapOptimizationResult
 ```@docs
 optimize!
 optimize_adaptive_transportmap
+optimize_adaptive_transportmapcomponent
+kldivergence
+kldivergence_gradient
+reduced_margin
 variance_diagnostic
 ```

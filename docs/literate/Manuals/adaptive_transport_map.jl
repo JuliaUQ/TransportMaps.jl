@@ -19,48 +19,48 @@
 
 # ### Greedy Multi-Index Selection
 #
-# Given a triangular transport map with components $T^k: \mathbb{R}^k \to \mathbb{R}$ for $k=1,\ldots,d$,
+# Given a triangular transport map with components ``T^k: \mathbb{R}^k \to \mathbb{R}`` for ``k=1,\ldots,d``,
 # each component is parameterized by a polynomial expansion:
 # ```math
 # T^k(z_1, \ldots, z_k; \boldsymbol{a}) = f(z_1, \ldots, z_{k-1}, 0; \boldsymbol{a}) + \int_0^{z_k} g\left(\partial_k f(z_1, \ldots, z_{k-1}, \xi; \boldsymbol{a})\right) d\xi
 # ```
-# where $f$ is a multivariate polynomial:
+# where ``f`` is a multivariate polynomial:
 # ```math
 # f(z_1, \ldots, z_k; \boldsymbol{a}) = \sum_{\alpha \in \mathcal{A}_k} a_\alpha \Psi_\alpha(z_1, \ldots, z_k)
 # ```
-# Here, $\mathcal{A}_k$ is the multi-index set that determines which terms are included.
+# Here, ``\mathcal{A}_k`` is the multi-index set that determines which terms are included.
 
 # The ATM algorithm starts with a minimal multi-index set (typically containing only the constant term)
 # and iteratively adds terms that maximize the improvement in the objective function.
-# At each iteration $t$, given the current multi-index set $\mathcal{A}_t$, the algorithm:
+# At each iteration ``t``, given the current multi-index set ``\mathcal{A}_t``, the algorithm:
 #
-# 1. Identifies candidate terms from the **reduced margin** of $\mathcal{A}_t$:
-# ```math
-# \mathcal{A}_{\mathrm{RM}}(\mathcal{A}_t) = \{\alpha \notin \mathcal{A}_t : \alpha - e_i \in \mathcal{A}_t \text{ for all } i \text{ with } \alpha_i > 0\}
-# ```
-# where $e_i$ is the $i$-th standard basis vector.
+# 1. Identifies candidate terms from the **reduced margin** of ``\mathcal{A}_t``:
 #
-# 2. For each candidate $\alpha \in \mathcal{A}_{\mathrm{RM}}(\mathcal{A}_t)$, evaluates the gradient of the objective
-#    with respect to the coefficient $a_\alpha$ (initialized to zero).
+#    ```math
+#    \mathcal{A}_{\mathrm{RM}}(\mathcal{A}_t) = \{\alpha \notin \mathcal{A}_t : \alpha - e_i \in \mathcal{A}_t \text{ for all } i \text{ with } \alpha_i > 0\}
+#    ```
 #
+#    where ``e_i`` is the ``i``-th standard basis vector.
+# 2. For each candidate ``\alpha \in \mathcal{A}_{\mathrm{RM}}(\mathcal{A}_t)``, evaluates the gradient of the objective
+#    with respect to the coefficient ``a_\alpha`` (initialized to zero).
 # 3. Selects the candidate with the largest absolute gradient value:
-# ```math
-# \alpha^+ = \arg\max_{\alpha \in \mathcal{A}_{\mathrm{RM}}(\mathcal{A}_t)} \left|\frac{\partial J}{\partial a_\alpha}\right|
-# ```
 #
-# 4. Updates the multi-index set: $\mathcal{A}_{t+1} = \mathcal{A}_t \cup \{\alpha^+\}$ and optimizes all coefficients.
+#    ```math
+#    \alpha^+ = \arg\max_{\alpha \in \mathcal{A}_{\mathrm{RM}}(\mathcal{A}_t)} \left|\frac{\partial J}{\partial a_\alpha}\right|
+#    ```
+# 4. Updates the multi-index set: ``\mathcal{A}_{t+1} = \mathcal{A}_t \cup \{\alpha^+\}`` and optimizes all coefficients.
 
-# This greedy selection strategy ensures that at each iteration, the term most likely to improve
-# the objective function is added, leading to sparse and efficient representations.
+# The gradient ranks candidate terms by the local sensitivity of the objective
+# to each new coefficient. The algorithm adds one term at a time.
 
 # ### Cross-Validation for Model Selection
 #
-# A critical question when using adaptive transport maps is: how many terms should be included?
-# Including too few terms may result in underfitting, while including too many can lead to overfitting.
+# The number of terms determines the complexity of the map. Too few terms can
+# miss structure in the data, while too many can overfit the training samples.
 #
 # To address this, the ATM implementation supports **k-fold cross-validation**. The algorithm:
-# 1. Splits the data into $k$ folds
-# 2. For each fold, trains the map on $k-1$ folds and validates on the remaining fold
+# 1. Splits the data into ``k`` folds
+# 2. For each fold, trains the map on ``k-1`` folds and validates on the remaining fold
 # 3. Tracks both training and validation objectives at each iteration
 # 4. Selects the number of terms that minimizes the average validation objective across folds
 
@@ -73,7 +73,10 @@
 
 # ### Adaptive Maps from Samples
 #
-# When working with sample data, the simplest approach uses a fixed train-test split to monitor overfitting:
+# Use a train-test split to monitor overfitting. By default, 20% of the samples
+# are held out. Set `test_fraction = 0.0` to fit on all samples. In that case,
+# the history stores `0.0` placeholders for the test objectives.
+#
 # ```julia
 # M, histories = optimize_adaptive_transportmap(samples, maxterms; test_fraction = 0.2)
 # ```
@@ -85,8 +88,12 @@
 #     optimize_adaptive_transportmap(samples, maxterms, k_folds)
 # ```
 
-# Here `samples` has one sample per row, and `maxterms` is a vector of term limits
-# per component. The additional positional arguments are `lm=LinearMap(samples)`,
+# Each row of `samples` is one sample. Each entry in `maxterms` limits the
+# number of terms in one component, including its initial terms. The train-test
+# fit grows each component to that size. Cross-validation can select a smaller
+# term set.
+#
+# The additional positional arguments are `lm=LinearMap(samples)`,
 # `reference=Normal()`, `rectifier=Softplus()`, and `basis=_default_basis(reference)`,
 # in that order. As in `PolynomialMap`, the basis defaults to `LinearizedHermiteBasis()`
 # for normal references, `LegendreBasis()` for `Uniform(-1, 1)`, and
@@ -107,45 +114,44 @@
 # - `M`: The final composed transport map trained on all data with the selected number of terms
 # - `fold_histories`: Optimization histories for each component and fold
 # - `selected_terms`: Number of terms selected for each component based on cross-validation
-# - `selected_folds`: Which fold had the best performance for each component
+# - `selected_folds`: For each component, the fold with the lowest test objective
+#   at the selected term count. Its term set is refitted on all samples.
 
 # !!! example "Example from Samples"
-#     The usage is demonstrated in the example [Banana: Adaptive Map from Samples](@ref).
+#     See [Banana: Adaptive Map from Samples](@ref) for a worked example.
 
 # ### Adaptive Maps from Density
 #
-# When the target density function is known analytically, adaptive maps can be constructed directly
-# without requiring samples. This approach uses quadrature methods for integration and adaptively
-# enriches the multi-index set across all components simultaneously:
+# Fit an adaptive map from a callable target log-density using quadrature.
+# At each step, the algorithm considers candidate terms across all components.
 # ```julia
 # M, history = optimize_adaptive_transportmap(target, quadrature, maxterms;
 #     validation = validation_quadrature)
 # ```
 
-# `target` wraps a callable log-density; `maxterms` is a single global term budget.
-# Omit `validation` when no separate rule is available. The keyword defaults are
-# `reference=Normal()`, `rectifier=Softplus()`, and `basis=_default_basis(reference)`;
-# `optimizer` and `options` configure the solver.
-# When providing `initial_map`, its reference and basis are retained.
-# Quadrature points and weights must integrate against the selected reference.
+# Wrap the log-density in `MapTargetDensity`. The term budget `maxterms` counts
+# all coefficients across the map, including those in `initial_map`. By default,
+# the initial map has one constant term per component. The keyword defaults
+# are `reference=Normal()`, `rectifier=Softplus()`, and `basis=_default_basis(reference)`.
+# Use `optimizer` and `options` to configure the solver. If you supply an
+# `initial_map`, the fit uses its reference and basis. Choose quadrature
+# points and weights that integrate against the selected reference.
 #
 # Both sample-based and density-based `TransportMapDistribution` fitting constructors
 # accept `reference` and `basis` keywords, with the same defaults for adaptive and fixed maps.
 #
-# Key differences from the sample-based approach:
-# - Uses a single global budget of terms (`maxterms`) shared across all components
-# - Selects which component to enrich at each iteration based on gradient information
-# - Supports optional validation using a separate quadrature rule
-# - Returns the map with the best validation KL divergence (if validation is provided)
+# The algorithm selects the map with the lowest validation KL objective
+# when you pass `validation`. Otherwise it selects the map with the lowest
+# training objective, including any regularization.
 
-# The returned history contains:
+# The returned [`MapOptimizationResult`](@ref) contains:
 # - `maps`: Array of maps at each iteration
-# - `train_objectives`: Training KL divergence values
-# - `test_objectives`: Validation KL divergence values (if validation provided)
+# - `train_objectives`: Training objective at each iteration
+# - `test_objectives`: Validation KL objectives, or `NaN` placeholders without a validation rule
 # - `gradients`: Gradient metrics for all candidates at each iteration
 
 # !!! example "Example from Density"
-#     The usage is demonstrated in the example [Cubic: Adaptive Map from Density](@ref).
+#     See [Cubic: Adaptive Map from Density](@ref) for a worked example.
 
 # ## References
 #
