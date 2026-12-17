@@ -9,9 +9,9 @@
 #
 # | Reference distribution | Support | Basis family |
 # | --- | --- | --- |
-# | $\mathcal{N}(0,1)$ | $(-\infty,\infty)$ | Hermite-based bases |
-# | $\mathcal{U}(-1,1)$ | $[-1,1]$ | Legendre polynomials |
-# | $\mathcal{U}(0,1)$ | $[0,1]$ | Shifted Legendre polynomials |
+# | ``\mathcal{N}(0,1)`` | ``(-\infty,\infty)`` | Hermite-based bases |
+# | ``\mathcal{U}(-1,1)`` | ``[-1,1]`` | Legendre polynomials |
+# | ``\mathcal{U}(0,1)`` | ``[0,1]`` | Shifted Legendre polynomials |
 #
 # This compatibility is enforced by the map constructor.
 #
@@ -34,10 +34,10 @@
 # \operatorname{He}_{n+1}(z)=z \operatorname{He}_n(z)-n \operatorname{He}_{n-1}(z),
 # ```
 
-# with $\operatorname{He}_0(z)=1$ and $\operatorname{He}_1(z)=z$.
+# with ``\operatorname{He}_0(z)=1`` and ``\operatorname{He}_1(z)=z``.
 
 # Orthonormal polynomial bases are useful because projections are stable and
-# truncated expansions give the best $L^2$ approximation under the chosen
+# truncated expansions give the best ``L^2`` approximation under the chosen
 # reference measure. In the Gaussian case, Hermite polynomials are the natural
 # choice in the Wiener-Askey scheme [xiu2002](@cite).
 
@@ -74,7 +74,7 @@ Legend(fig[2, 1], p1; orientation = :horizontal, nbanks = 2) # hide
 #md end # hide
 # ![Standard Hermite Basis](hermite_basis_standard.svg)
 
-# If we zoom out, we can see that the tails grow quickly for large $|z|$:
+# If we zoom out, we can see that the tails grow quickly for large ``|z|``:
 z = -7:0.1:7 # hide
 
 #md save_docplot("hermite_basis_standard_zoom.svg") do # hide
@@ -91,8 +91,8 @@ Legend(fig[2, 1], p2; orientation = :horizontal, nbanks = 2) # hide
 # ### Linearized Hermite Basis
 #
 # Linearized Hermite polynomials (edge-linearized basis) were introduced in
-# [baptista2023](@cite) to control growth for large $|z|$ by replacing the
-# polynomial with a tangent line outside data-dependent bounds $z^l,z^u$:
+# [baptista2023](@cite) to control growth for large ``|z|`` by replacing the
+# polynomial with a tangent line outside data-dependent bounds ``z^l,z^u``:
 #
 # ```math
 # \mathcal{H}^{\mathrm{Lin}}_j(z)=\frac{1}{\sqrt{Z_{\alpha_j}}}
@@ -105,7 +105,7 @@ Legend(fig[2, 1], p2; orientation = :horizontal, nbanks = 2) # hide
 #
 # The bounds are chosen here as the 0.01 and 0.99 quantiles of the reference.
 # The normalization follows [baptista2023](@cite):
-# $Z_{\alpha_j}=\alpha_j!$ for $j<k$ and $Z_{\alpha_k}=(\alpha_k+1)!$.
+# ``Z_{\alpha_j}=\alpha_j!`` for ``j<k`` and ``Z_{\alpha_k}=(\alpha_k+1)!``.
 basis = LinearizedHermiteBasis(Normal(), 4, 1)
 println("Linearization bounds: ", basis.linearizationbounds)
 
@@ -142,13 +142,13 @@ Legend(fig[2, 1], p4; orientation = :horizontal, nbanks = 2) # hide
 # ![Gaussian Weighted Hermite Basis](hermite_basis_gaussian.svg)
 
 # !!! note "Note"
-#     In order to preserve some extrapolation properties, the weights are only applied to polynomials of degree $j \geq 2$, as noted in [ramgraber2025](@cite).
+#     In order to preserve some extrapolation properties, the weights are only applied to polynomials of degree ``j \geq 2``, as noted in [ramgraber2025](@cite).
 
 # ### Edge-Controlled Hermite Basis: Cubic Spline Weight
 #
-# A cubic spline weight smoothly damps the polynomials outside a radius $r$
-# [ramgraber2025](@cite). Here, $r$ is based on 0.01 and 0.99 quantiles
-# $z^l, z^u$.
+# A cubic spline weight smoothly damps the polynomials outside a radius ``r``
+# [ramgraber2025](@cite). Here, ``r`` is based on 0.01 and 0.99 quantiles
+# ``z^l, z^u``.
 #
 # ```math
 # \mathcal{H}_j^{\mathrm{Cub}}(z)=\operatorname{He}_j(z)\left(2 u^3-3 u^2+1\right),\qquad u=\min\!\left(1,\frac{|z|}{r}\right),\; r=2\max(|z^l|,|z^u|).
@@ -168,15 +168,15 @@ Legend(fig[2, 1], p5; orientation = :horizontal, nbanks = 2) # hide
 
 # ## Uniform[-1, 1] Reference
 
-# For a uniform reference on $[-1, 1]$, the matching family is Legendre.
+# For a uniform reference on ``[-1, 1]``, the matching family is Legendre.
 # The Legendre polynomials are orthogonal with respect to the uniform measure on
-# $[-1, 1]$ and satisfy
+# ``[-1, 1]`` and satisfy
 
 # ```math
 # (n+1)P_{n+1}(x) = (2n+1)xP_n(x) - nP_{n-1}(x),
 # ```
 
-# with $P_0(x)=1$ and $P_1(x)=x$.
+# with ``P_0(x)=1`` and ``P_1(x)=x``.
 
 # Use this basis with `Uniform(-1, 1)`.
 basis = LegendreBasis()
@@ -195,7 +195,7 @@ Legend(fig[2, 1], p; orientation = :horizontal, nbanks = 2) # hide
 
 # ## Uniform[0, 1] Reference
 
-# For a uniform reference on $[0, 1]$, the matching family is shifted Legendre.
+# For a uniform reference on ``[0, 1]``, the matching family is shifted Legendre.
 # These polynomials are obtained from Legendre polynomials via
 
 # ```math

@@ -19,36 +19,36 @@
 
 # ### Greedy Multi-Index Selection
 #
-# Given a triangular transport map with components $T^k: \mathbb{R}^k \to \mathbb{R}$ for $k=1,\ldots,d$,
+# Given a triangular transport map with components ``T^k: \mathbb{R}^k \to \mathbb{R}`` for ``k=1,\ldots,d``,
 # each component is parameterized by a polynomial expansion:
 # ```math
 # T^k(z_1, \ldots, z_k; \boldsymbol{a}) = f(z_1, \ldots, z_{k-1}, 0; \boldsymbol{a}) + \int_0^{z_k} g\left(\partial_k f(z_1, \ldots, z_{k-1}, \xi; \boldsymbol{a})\right) d\xi
 # ```
-# where $f$ is a multivariate polynomial:
+# where ``f`` is a multivariate polynomial:
 # ```math
 # f(z_1, \ldots, z_k; \boldsymbol{a}) = \sum_{\alpha \in \mathcal{A}_k} a_\alpha \Psi_\alpha(z_1, \ldots, z_k)
 # ```
-# Here, $\mathcal{A}_k$ is the multi-index set that determines which terms are included.
+# Here, ``\mathcal{A}_k`` is the multi-index set that determines which terms are included.
 
 # The ATM algorithm starts with a minimal multi-index set (typically containing only the constant term)
 # and iteratively adds terms that maximize the improvement in the objective function.
-# At each iteration $t$, given the current multi-index set $\mathcal{A}_t$, the algorithm:
+# At each iteration ``t``, given the current multi-index set ``\mathcal{A}_t``, the algorithm:
 #
-# 1. Identifies candidate terms from the **reduced margin** of $\mathcal{A}_t$:
-# ```math
-# \mathcal{A}_{\mathrm{RM}}(\mathcal{A}_t) = \{\alpha \notin \mathcal{A}_t : \alpha - e_i \in \mathcal{A}_t \text{ for all } i \text{ with } \alpha_i > 0\}
-# ```
-# where $e_i$ is the $i$-th standard basis vector.
+# 1. Identifies candidate terms from the **reduced margin** of ``\mathcal{A}_t``:
 #
-# 2. For each candidate $\alpha \in \mathcal{A}_{\mathrm{RM}}(\mathcal{A}_t)$, evaluates the gradient of the objective
-#    with respect to the coefficient $a_\alpha$ (initialized to zero).
+#    ```math
+#    \mathcal{A}_{\mathrm{RM}}(\mathcal{A}_t) = \{\alpha \notin \mathcal{A}_t : \alpha - e_i \in \mathcal{A}_t \text{ for all } i \text{ with } \alpha_i > 0\}
+#    ```
 #
+#    where ``e_i`` is the ``i``-th standard basis vector.
+# 2. For each candidate ``\alpha \in \mathcal{A}_{\mathrm{RM}}(\mathcal{A}_t)``, evaluates the gradient of the objective
+#    with respect to the coefficient ``a_\alpha`` (initialized to zero).
 # 3. Selects the candidate with the largest absolute gradient value:
-# ```math
-# \alpha^+ = \arg\max_{\alpha \in \mathcal{A}_{\mathrm{RM}}(\mathcal{A}_t)} \left|\frac{\partial J}{\partial a_\alpha}\right|
-# ```
 #
-# 4. Updates the multi-index set: $\mathcal{A}_{t+1} = \mathcal{A}_t \cup \{\alpha^+\}$ and optimizes all coefficients.
+#    ```math
+#    \alpha^+ = \arg\max_{\alpha \in \mathcal{A}_{\mathrm{RM}}(\mathcal{A}_t)} \left|\frac{\partial J}{\partial a_\alpha}\right|
+#    ```
+# 4. Updates the multi-index set: ``\mathcal{A}_{t+1} = \mathcal{A}_t \cup \{\alpha^+\}`` and optimizes all coefficients.
 
 # The gradient ranks candidate terms by the local sensitivity of the objective
 # to each new coefficient. The algorithm adds one term at a time.
@@ -59,8 +59,8 @@
 # miss structure in the data, while too many can overfit the training samples.
 #
 # To address this, the ATM implementation supports **k-fold cross-validation**. The algorithm:
-# 1. Splits the data into $k$ folds
-# 2. For each fold, trains the map on $k-1$ folds and validates on the remaining fold
+# 1. Splits the data into ``k`` folds
+# 2. For each fold, trains the map on ``k-1`` folds and validates on the remaining fold
 # 3. Tracks both training and validation objectives at each iteration
 # 4. Selects the number of terms that minimizes the average validation objective across folds
 

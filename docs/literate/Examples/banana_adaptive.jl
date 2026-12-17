@@ -5,7 +5,7 @@
 # ```math
 # p(x) = \phi(x_1) \cdot \phi(x_2 - x_1^2)
 # ```
-# where $\phi$ is the standard normal PDF.
+# where ``\phi`` is the standard normal PDF.
 
 #md using Random # hide
 #md Random.seed!(42) # hide
@@ -49,7 +49,7 @@ println("Generated $(size(target_samples, 1)) samples")
 L = LinearMap(target_samples)
 
 # Following [baptista2023](@cite), use a linearized Hermite basis, a softplus
-# rectifier with $\beta = 2$, and five-fold cross-validation. Allow up to three
+# rectifier with ``\beta = 2``, and five-fold cross-validation. Allow up to three
 # terms in the first component and six in the second.
 #
 # Pass `Normal()` after `L` to use the standard normal reference. This selects

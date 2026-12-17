@@ -7,9 +7,9 @@
 # \mathcal{D}_{\mathrm{KL}}\left(T_{\#} \rho \| \pi\right)=\int \Big[\log \rho(\boldsymbol{z})-\log \pi(T(\boldsymbol{a}, \boldsymbol{z}))-\log |\operatorname{det} \nabla T(\boldsymbol{a}, \boldsymbol{z})| \Big] \rho(\boldsymbol{z}) \ \mathrm{d} \boldsymbol{z}
 # ```
 #
-# Here, $\boldsymbol{z}$ denotes the variable in the reference space with density
-# $\rho(\boldsymbol{z})$, $\pi(\boldsymbol{x})$ is the target density, and
-# $T(\boldsymbol{a}, \boldsymbol{z})$ is the transport map parameterized by $\boldsymbol{a}$.
+# Here, ``\boldsymbol{z}`` denotes the variable in the reference space with density
+# ``\rho(\boldsymbol{z})``, ``\pi(\boldsymbol{x})`` is the target density, and
+# ``T(\boldsymbol{a}, \boldsymbol{z})`` is the transport map parameterized by ``\boldsymbol{a}``.
 #
 # The term involving only the reference density is constant in the map
 # coefficients. After dropping it, approximate the remaining integral by
@@ -17,8 +17,8 @@
 # \sum_{i=1}^{N} w_{q,i}\Big[-\log\pi\bigl(T(\boldsymbol{a},\boldsymbol{z}_{q,i})\bigr)-\log |\det\nabla T(\boldsymbol{a},\boldsymbol{z}_{q,i}) |\Big]
 # ```
 #
-# The quadrature points $\boldsymbol{z}_{q,i}$ and weights $w_{q,i}$ must be chosen so the
-# sum approximates expectations with respect to the reference measure $\rho(\boldsymbol{z})$.
+# The quadrature points ``\boldsymbol{z}_{q,i}`` and weights ``w_{q,i}`` must be chosen so the
+# sum approximates expectations with respect to the reference measure ``\rho(\boldsymbol{z})``.
 
 # A quadrature rule with fewer points reduces the number of target density
 # evaluations. This matters when each evaluation requires running a model,
@@ -30,13 +30,13 @@
 
 # | Quadrature rule | Reference | Notes |
 # | --- | --- | --- |
-# | [`MonteCarloWeights`](@ref) | any (default: $\mathcal{N}(0, 1)$) | Uses random sampling from the default reference |
+# | [`MonteCarloWeights`](@ref) | any (default: ``\mathcal{N}(0, 1)``) | Uses random sampling from the default reference |
 # | [`QuasiMonteCarloWeights`](@ref) | Univariate or multivariate normal | Select a sampler from [QuasiMonteCarlo.jl](https://docs.sciml.ai/QuasiMonteCarlo/stable/) |
 # | [`LatinHypercubeWeights`](@ref) | Same as quasi-Monte Carlo | Stratify each input coordinate |
 # | [`TensorProductWeights`](@ref) | any | Quadrature by full tensor-product of one-dimensional quadrature rule|
-# | [`GaussHermiteWeights`](@ref) | $\mathcal{N}(0, 1)$ | Tensor-product Gauss-Hermite quadrature |
-# | [`GaussLegendreWeights`](@ref) | $\mathcal{U}(-1, 1)$ or $\mathcal{U}(0, 1)$ | Tensor-product Gauss-Legendre quadrature|
-# | [`SparseSmolyakWeights`](@ref) | any (default: $\mathcal{N}(0, 1)$)| Sparse grid quadrature rule; fewer points than full tensor product |
+# | [`GaussHermiteWeights`](@ref) | ``\mathcal{N}(0, 1)`` | Tensor-product Gauss-Hermite quadrature |
+# | [`GaussLegendreWeights`](@ref) | ``\mathcal{U}(-1, 1)`` or ``\mathcal{U}(0, 1)`` | Tensor-product Gauss-Legendre quadrature|
+# | [`SparseSmolyakWeights`](@ref) | any (default: ``\mathcal{N}(0, 1)``)| Sparse grid quadrature rule; fewer points than full tensor product |
 
 
 # ## Sampling-based Quadrature
@@ -45,7 +45,7 @@
 # Monte Carlo estimates an expectation by sampling from the reference density
 # (default `Normal()` for `MonteCarloWeights(n, d)`) and forming the sample average.
 # It is simple and robust; weights are uniform.
-# Convergence is stochastic ($O(n^{-1/2})$) but independent of dimension.
+# Convergence is stochastic (``O(n^{-1/2})``) but independent of dimension.
 
 #md using TransportMaps # hide
 #md using Distributions # hide
@@ -169,7 +169,7 @@ fig, ax, plt = sampleplot( # hide
 # while maintaining accuracy for smooth functions.
 #
 # Sparse Smolyak grids use carefully chosen coefficients to cancel redundant high-dimensional
-# interactions, reducing points from $O(n^d)$ to approximately $O(n \log(n)^{d-1})$.
+# interactions, reducing points from ``O(n^d)`` to approximately ``O(n \log(n)^{d-1})``.
 # Negative weights are expected and necessary for high-order correction terms.
 
 # Different knot choices ([`GaussHermiteKnots()`](@ref), [`GaussLegendreKnots()`](@ref),

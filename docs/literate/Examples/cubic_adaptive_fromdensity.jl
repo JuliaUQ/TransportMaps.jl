@@ -1,7 +1,7 @@
 # # Cubic: Adaptive Map from Density
 
 # This example demonstrates the adaptive map construction from
-# a given density $\pi(\boldsymbol{x})$. The target is the normalized joint density
+# a given density ``\pi(\boldsymbol{x})``. The target is the normalized joint density
 # ```math
 # \pi(\boldsymbol{x}) = \frac{1}{0.5}\phi\!\left(\frac{x_1}{0.5}\right)\frac{1}{0.1}\phi\!\left(\frac{x_2-x_1^3}{0.1}\right).
 # ```
@@ -144,7 +144,7 @@ end
 #md end # hide
 # ![Cubic density: Terms in the multi-index sets of the two map components](cubic-density-terms.svg)
 
-# The first component depends only on $z_1$ by construction. The second component
-# uses separate polynomial terms in $z_1$ and $z_2$. The selected map uses nine
+# The first component depends only on ``z_1`` by construction. The second component
+# uses separate polynomial terms in ``z_1`` and ``z_2``. The selected map uses nine
 # of the ten available terms. The initial fit already contains two constant
 # terms, one per component, and each subsequent iteration adds one term.
