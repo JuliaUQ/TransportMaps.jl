@@ -102,7 +102,7 @@ save(joinpath(figure_dir, "banana-workflows.pdf"), banana_fig)
 ## Figure 3: compare density fits using the same quadrature for the coefficients.
 # Check that the input to the adaptive fit visits every stratum exactly once.
 @assert quad isa LatinHypercubeWeights
-@assert size(quad.points) == (50, 2)
+@assert size(quad.points) == (200, 2)
 for coordinate in eachcol(quad.points)
     strata = floor.(Int, length(coordinate) .* cdf.(quad.distribution, coordinate))
     @assert sort(strata) == 0:(length(coordinate) - 1)
@@ -154,9 +154,6 @@ for i in eachindex(index_sets)
         xlabel = "x₁", ylabel = "x₂", aspect = DataAspect(),
         limits = ((-3, 3), (-3, 7)), xticks = -3:3, yticks = -2:2:6
     )
-    if i == 3
-        mappingplot!(ax2, Tadaptive, (grid, grid); gridlines = 9, color = :gray40, linestyle = :dash, linewidth = 0.8)
-    end
     mappingplot!(
         ax2, i == 4 ? Sadaptive^-1 : index_maps[i], (grid, grid);
         gridlines = 9, color = i == 4 ? :steelblue : :orange, linewidth = 1

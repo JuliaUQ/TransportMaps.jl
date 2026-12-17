@@ -25,7 +25,7 @@ using QuasiMonteCarlo: LatinHypercubeSample
 total = PolynomialMap(2, 4)
 hyperbolic = HyperbolicMap(2, 4, 0.5)
 sampler = LatinHypercubeSample(Xoshiro(43))
-quad = QuasiMonteCarloWeights(50, 2; sampler)
+quad = QuasiMonteCarloWeights(200, 2; sampler)
 Tadaptive, density_history = optimize_adaptive_transportmap(target, quad, 12)
 Random.seed!(44)
 Sadaptive, sample_histories, terms, folds =

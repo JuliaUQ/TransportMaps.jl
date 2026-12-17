@@ -24,7 +24,7 @@ julia --project=docs demo/softwarex/examples.jl
 The plotting script includes `snippets.jl`. In Figure 3 the sample data use
 seed 42 and the five cross-validation folds use seed 44. Listing 3 passes
 `LatinHypercubeSample(Xoshiro(43))` to `QuasiMonteCarloWeights` so the
-50-point design is independent of those draws. The script checks the
+200-point design is independent of those draws. The script checks the
 strata, compares the density fit with Gauss–Hermite quadrature and plots
 training and validation losses averaged over all five folds.
 
