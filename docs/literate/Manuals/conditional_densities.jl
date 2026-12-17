@@ -125,10 +125,10 @@ true_densities = [true_banana_conditional_density(x₂, x₁) for x₂ in x₂_v
 # Plot comparison:
 #md save_docplot("conditional-comparison.svg") do # hide
 fig, ax, plt = lines( # hide
-    x₂_values, densities; linewidth = 2, label = "TM Conditional", # hide
+    x₂_values, true_densities; linewidth = 3, color = (:steelblue, 0.4), label = "True Conditional", # hide
     axis = (; xlabel = L"x_2", ylabel = L"\pi(x_2 \mid x_1 = %$x₁)"), # hide
 ) # hide
-lines!(ax, x₂_values, true_densities; linewidth = 2, linestyle = :dash, label = "True Conditional") # hide
+lines!(ax, x₂_values, densities; linewidth = 2, linestyle = :dash, color = :steelblue, label = "TM Conditional") # hide
 axislegend(ax) # hide
 #md     fig # hide
 #md end # hide
@@ -137,7 +137,8 @@ axislegend(ax) # hide
 # ## Multiple Conditioning Scenarios
 #
 # Vary $x_1$ to see how the conditional density of $x_2$ shifts along the
-# banana's quadratic curve.
+# banana's quadratic curve. Light solid lines show the true densities.
+# Dashed lines show the fitted transport map densities.
 
 x₁_values = [-0.6, 0.0, 1.0, 2.0]
 
@@ -147,13 +148,17 @@ ax = Axis( # hide
     fig[1, 1]; xlabel = L"x_2", ylabel = L"\pi(x_2 \mid x_1)" # hide
 ) # hide
 colors = [:steelblue, :orange, :seagreen, :purple] # hide
+comparison_grid = range(-3, 7, length = 201) # hide
 for (i, x₁_val) in enumerate(x₁_values) # hide
-    densities_cond = conditional_density(M, x₂_values, x₁_val) # hide
-    true_densities_cond = [true_banana_conditional_density(x₂, x₁_val) for x₂ in x₂_values] # hide
-    lines!(ax, x₂_values, densities_cond; linewidth = 2, label = L"TM: $x_1 = %$x₁_val$", color = colors[i]) # hide
+    densities_cond = conditional_density(M, comparison_grid, x₁_val) # hide
+    true_densities_cond = [true_banana_conditional_density(x₂, x₁_val) for x₂ in comparison_grid] # hide
     lines!( # hide
-        ax, x₂_values, true_densities_cond; linewidth = 2, linestyle = :dash, # hide
-        label = L"True: $x_1 = %$x₁_val$", color = colors[i] # hide
+        ax, comparison_grid, true_densities_cond; linewidth = 3, color = (colors[i], 0.4), # hide
+        label = L"True: $x_1 = %$x₁_val$" # hide
+    ) # hide
+    lines!( # hide
+        ax, comparison_grid, densities_cond; linewidth = 2, linestyle = :dash, # hide
+        label = L"TM: $x_1 = %$x₁_val$", color = colors[i] # hide
     ) # hide
 end # hide
 Legend(fig[2, 1], ax; orientation = :horizontal, nbanks = 4) # hide
